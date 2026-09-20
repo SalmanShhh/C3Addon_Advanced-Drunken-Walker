@@ -13,6 +13,7 @@
 - **Added:** - Add Walker From Preset action: registers a Cave, Corridors, River, Ore Vein, Lightning or Blob walker by name, using the Shape Recipes values.
 - **Added:** - Set Walker Steps, Set Walker Turn Chance, Set Walker Brush Size and Set Walker Start Angle actions: every walker field is now reachable without a Define Walker JSON string.
 - **Added:** - Debug Mode now also warns about the common mistakes behind an empty map: running with no walkers registered, running when every walker already finished, a tag that matches nothing, and a walker starting outside the grid.
+- **Added:** - Add Example Project
 - **Changed:** - Set walker steps sets the remaining budget and un-finishes a finished walker, so it can be topped up and run again.
 - **Changed:** - Set walker start angle rotates the whole direction set; direction weights rotate with it.
 - **Changed:** - Debug Mode property description now mentions the mistake warnings.
@@ -47,6 +48,9 @@ npm run dev
 ```
 
 ## Examples Files
+| Description | Download |
+| --- | --- |
+| Drunken Walker Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/raw/refs/heads/main/examples/Drunken%20Walker%20Example.c3p) |
 
 ---
 ## Properties
@@ -162,6 +166,7 @@ npm run dev
 - **Added:** - Add Walker From Preset action: registers a Cave, Corridors, River, Ore Vein, Lightning or Blob walker by name, using the Shape Recipes values.
 - **Added:** - Set Walker Steps, Set Walker Turn Chance, Set Walker Brush Size and Set Walker Start Angle actions: every walker field is now reachable without a Define Walker JSON string.
 - **Added:** - Debug Mode now also warns about the common mistakes behind an empty map: running with no walkers registered, running when every walker already finished, a tag that matches nothing, and a walker starting outside the grid.
+- **Added:** - Add Example Project
 - **Changed:** - Set walker steps sets the remaining budget and un-finishes a finished walker, so it can be topped up and run again.
 - **Changed:** - Set walker start angle rotates the whole direction set; direction weights rotate with it.
 - **Changed:** - Debug Mode property description now mentions the mistake warnings.
