@@ -3,7 +3,7 @@ export const config = {
   isDeprecated: false,
   returnType: "number",
   description:
-    "Remaining step budget of the triggering walker. Reads 0 outside walker triggers.",
+    "How many steps the walker has left in On walker finished, On walker stepped and On cell changed.",
   params: [],
 };
 

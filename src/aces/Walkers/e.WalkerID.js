@@ -3,7 +3,7 @@ export const config = {
   isDeprecated: false,
   returnType: "string",
   description:
-    "ID of the triggering walker, inside walker triggers and On Cell Carved. Empty for post-processing passes and outside triggers.",
+    "The ID of the walker in On walker finished, On walker stepped and On cell changed.",
   params: [],
 };
 

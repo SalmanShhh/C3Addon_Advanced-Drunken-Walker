@@ -1,31 +1,32 @@
 export const config = {
   highlight: false,
   isDeprecated: false,
-  listName: "Has mark at",
-  displayText: "Cell ([i]{0}[/i], [i]{1}[/i]) has a [i]{2}[/i] mark",
+  listName: "Cell has mark",
+  displayText: "Cell ({0}, {1}) has a {2} mark",
   description:
-    "True if a mark with the tag sits on that cell. An empty tag matches any mark.",
+    "True if there is a mark on the cell.",
   params: [
     {
       id: "x",
       name: "X",
-      desc: "Cell X, 0 at the left edge.",
+      desc: "The column of the cell. 0 is the left side of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "y",
       name: "Y",
-      desc: "Cell Y, 0 at the top edge.",
+      desc: "The row of the cell. 0 is the top of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "tag",
       name: "Tag",
-      desc: "Mark tag to look for, or empty for any mark.",
+      desc: "The tag to look for. Leave blank for any mark.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
+      autocompleteId: "mark-tag",
     },
   ],
 };

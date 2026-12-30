@@ -1,17 +1,16 @@
 export const config = {
-  highlight: true,
+  highlight: false,
   isDeprecated: false,
   isTrigger: true,
-  listName: "On cell carved",
-  displayText: "On cell carved",
+  listName: "On cell changed",
+  displayText: "On cell changed",
   description:
-    "Fires once per cell whose value changes during walker runs, dilation or outlining. Use CarvedX, CarvedY, CarvedValue and WalkerID inside. On big grids prefer iterating results after generation over per-cell spawning here.",
+    "Triggers for each cell that changes while walkers run, or with Grow cells and Outline cells. For big maps, For each cell in On generation complete is faster.",
   params: [],
 };
 
 export const expose = true;
 
 export default function () {
-  // Trigger stub - fired from _carveCell in instance.js.
   return true;
 }

@@ -3,21 +3,21 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Create grid",
-  displayText: "{my} create grid [i]{0}[/i] x [i]{1}[/i]",
+  displayText: "Create empty grid, {0} x {1} cells",
   description:
-    "Only needed for a size other than the Grid Width and Grid Height properties - the grid those describe already exists when the layout starts. Allocates a fresh grid filled with the Empty Value, clamped to Max Grid Size. Pass a negative for either dimension to fall back to that property. Destroys any previous grid, walkers and marks.",
+    "Start again with an empty grid. Removes all walkers and marks too. You only need this to make a new map, or to change the size.",
   params: [
     {
       id: "width",
       name: "Width",
-      desc: "Grid width in cells. Negative falls back to the Grid Width property.",
+      desc: "How many cells wide. -1 uses the Grid width property.",
       type: "number",
       initialValue: "-1",
     },
     {
       id: "height",
       name: "Height",
-      desc: "Grid height in cells. Negative falls back to the Grid Height property.",
+      desc: "How many cells high. -1 uses the Grid height property.",
       type: "number",
       initialValue: "-1",
     },

@@ -1,21 +1,22 @@
 export const config = {
   highlight: false,
   isDeprecated: false,
-  listName: "Is inside grid",
-  displayText: "([i]{0}[/i], [i]{1}[/i]) is inside the grid",
-  description: "True if the coordinates fall within the current grid.",
+  listName: "Cell is inside grid",
+  displayText: "Cell ({0}, {1}) is inside the grid",
+  description:
+    "True if there is a cell at this column and row.",
   params: [
     {
       id: "x",
       name: "X",
-      desc: "Cell X, 0 at the left edge.",
+      desc: "The column of the cell. 0 is the left side of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "y",
       name: "Y",
-      desc: "Cell Y, 0 at the top edge.",
+      desc: "The row of the cell. 0 is the top of the grid.",
       type: "number",
       initialValue: "0",
     },

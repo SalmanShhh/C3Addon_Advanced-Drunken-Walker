@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Run walkers by tag",
-  displayText: "{my} run walkers tagged [i]{0}[/i]",
-  description:
-    "Execute every registered walker carrying the tag, in registration order, then fire On Walkers By Tag Complete. Lets you stage generation in passes. An empty tag runs only untagged walkers.",
+  displayText: "Run walkers tagged {0}",
+  description: "Old version. Use Run walkers with the tag instead.",
   params: [
     {
       id: "tag",

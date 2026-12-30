@@ -2,7 +2,8 @@ export const config = {
   highlight: false,
   isDeprecated: false,
   returnType: "number",
-  description: "Current grid width in cells.",
+  description:
+    "How many cells wide the grid is.",
   params: [],
 };
 

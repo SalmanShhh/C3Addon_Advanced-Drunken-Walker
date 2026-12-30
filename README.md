@@ -1,22 +1,29 @@
 <img src="./src/icon.svg" width="100" /><br>
 # Advanced Drunken Walkers
-<i>Seeded drunkard's-walk generation engine. Carves organic maps with configurable walkers and scatters tagged marks - logic only, you draw the result.</i> <br>
-### Version 1.2.0.0
+<i>Makes random caves, corridors, rivers and islands for you, and picks good places for coins, enemies and exits. Draw the map with a Tilemap or any object. The same seed always makes the same map.</i> <br>
+### Version 1.3.0.0
 
-[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/releases/download/salmanshh_advdrunkenwalkers-1.2.0.0.c3addon/salmanshh_advdrunkenwalkers-1.2.0.0.c3addon)
+[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/releases/download/salmanshh_advdrunkenwalkers-1.3.0.0.c3addon/salmanshh_advdrunkenwalkers-1.3.0.0.c3addon)
 <br>
 <sub> [See all releases](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/releases) </sub> <br>
 
-#### What's New in 1.2.0.0
-- **Added:** - AsText expression: the grid as text, one character per cell, for instant visualisation in a Text object.
-- **Added:** - Draw Cells To Tilemap action: sets a tile for every cell holding a value, replacing the paint loop.
-- **Added:** - Add Walker From Preset action: registers a Cave, Corridors, River, Ore Vein, Lightning or Blob walker by name, using the Shape Recipes values.
-- **Added:** - Set Walker Steps, Set Walker Turn Chance, Set Walker Brush Size and Set Walker Start Angle actions: every walker field is now reachable without a Define Walker JSON string.
-- **Added:** - Debug Mode now also warns about the common mistakes behind an empty map: running with no walkers registered, running when every walker already finished, a tag that matches nothing, and a walker starting outside the grid.
-- **Added:** - Add Example Project
-- **Changed:** - Set walker steps sets the remaining budget and un-finishes a finished walker, so it can be topped up and run again.
-- **Changed:** - Set walker start angle rotates the whole direction set; direction weights rotate with it.
-- **Changed:** - Debug Mode property description now mentions the mistake warnings.
+#### What's New in 1.3.0.0
+- **Added:** - Example project with ten small scenes, one for each feature, and a level in the style of Nuclear Throne.
+- **Added:** - Create grid from tilemap: the grid gets its size and position from a Tilemap in your layout.
+- **Added:** - Create objects at marks: creates coins, enemies and more in one action.
+- **Added:** - For each cell and For each mark, with CurX, CurY, CurLayoutX, CurLayoutY, CurValue and CurTag. No more loops with indexes.
+- **Added:** - Set walker setting: one action for every setting of a walker.
+- **Added:** - Run walkers and Step walkers can use an ID, a tag, or blank for all walkers.
+- **Added:** - LayoutToCellX and LayoutToCellY expressions.
+- **Added:** - Mistakes, such as a wrong walker ID, are shown in the browser console in every preview.
+- **Added:** - Walker IDs and tags autocomplete.
+- **Changed:** - Plainer names and descriptions, such as Grow cells instead of Dilate cells.
+- **Changed:** - Fewer actions, conditions and expressions to choose from: 52 instead of 66.
+- **Changed:** - The old versions are hidden but still work, so existing projects do not need changes. The same seed still makes the same map.
+- **Changed:** - New walkers start in the middle of the grid.
+- **Changed:** - Shorter, rewritten guide in plain language.
+- **Fixed:** - On walker finished no longer triggers for the wrong walker when another event runs a walker inside it.
+- **Fixed:** - The example download link in the README.
 
 <sub>[View full changelog](#changelog)</sub>
 
@@ -48,108 +55,122 @@ npm run dev
 ```
 
 ## Examples Files
-| Description | Download |
-| --- | --- |
-| Drunken Walker Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/raw/refs/heads/main/examples/Drunken%20Walker%20Example.c3p) |
+| Images | Description | Download |
+| --- | --- | --- |
+| <img src="./examples/Advanced Drunken Walkers Example 10 Shooter.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 2 Shapes.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 3 Walls.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 4 Layers.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 5 Coins.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 6 Watch.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 7 Seeds.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 8 Settings.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example 9 Sprites.png" width="100" /><img src="./examples/Advanced Drunken Walkers Example.png" width="100" /> | Advanced Drunken Walkers Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/raw/refs/heads/main/examples/Advanced%20Drunken%20Walkers%20Example.c3p) |
+|  | Drunken Walker Example | [<img src="https://placehold.co/120x30/4493f8/FFF?text=Download&font=montserrat" width="120"/>](https://github.com/SalmanShhh/C3Addon_Advanced-Drunken-walker/raw/refs/heads/main/examples/Drunken%20Walker%20Example.c3p) |
 
 ---
 ## Properties
 | Property Name | Description | Type |
 | --- | --- | --- |
-| Grid Width | Grid width in cells. The grid is built at this size automatically when the layout starts - Create Grid is only needed for a different size. | integer |
-| Grid Height | Grid height in cells. The grid is built at this size automatically when the layout starts - Create Grid is only needed for a different size. | integer |
-| Max Grid Size | Hard cap on both axes. Create Grid clamps to this and warns in debug mode - a safety net against runaway expressions. | integer |
-| Cell Size | Pixel size of one cell, used by the cell to layout coordinate expressions. | integer |
-| Origin X | Layout X of the grid's top-left corner, for the coordinate expressions. | float |
-| Origin Y | Layout Y of the grid's top-left corner, for the coordinate expressions. | float |
-| Empty Value | The value the grid is filled with on creation and by Clear Grid. | integer |
-| Seed | Initial seed. Leave empty to derive one from the current time (non-deterministic until Set Seed is called). | text |
-| Random Source | Where random values come from: the built-in seeded PRNG, or the queue filled by Inject Random. | combo |
-| Debug Mode | Log walker lifecycles, re-rolled boundary steps, clamped grid sizes, injected-queue underruns and warnings about common mistakes (running with no walkers, walkers starting outside the grid) to the browser console. | check |
+| Grid width | How many cells wide the map is. The grid is made for you when the layout starts. | integer |
+| Grid height | How many cells high the map is. The grid is made for you when the layout starts. | integer |
+| Max grid size | The biggest width or height allowed, to protect your game from a mistake in an expression. | integer |
+| Cell size | The size of one cell in pixels. Use the tile size of your Tilemap. | integer |
+| Grid X | X position in the layout of the left side of the grid. | float |
+| Grid Y | Y position in the layout of the top of the grid. | float |
+| Empty value | The value of every cell in a new grid, before walkers change it. | integer |
+| Seed | The same seed always makes the same map. Leave blank for a different map every time. | text |
+| Random source (old) | Leave this on Built-in. Injected is only for projects made with version 1.2 or older. | combo |
+| Debug mode | Write what the walkers do to the browser console. Mistakes are always shown there in a preview, also without this. | check |
 
 
 ---
 ## Actions
 | Action | Description | Params
 | --- | --- | --- |
-| Clear grid | Fill every cell with the given value without touching walkers, marks or the random stream. Does not fire On Cell Carved. | Value             *(number)* <br> |
-| Create grid | Only needed for a size other than the Grid Width and Grid Height properties - the grid those describe already exists when the layout starts. Allocates a fresh grid filled with the Empty Value, clamped to Max Grid Size. Pass a negative for either dimension to fall back to that property. Destroys any previous grid, walkers and marks. | Width             *(number)* <br>Height             *(number)* <br> |
-| Draw cells to tilemap | Set one tile in the tilemap for every cell holding the value, without writing the loop yourself. Cells map straight onto tile coordinates, so cell (4, 2) sets tile (4, 2). Call it once per value to paint layered terrain, and pass tile -1 to erase instead. | Value             *(number)* <br>Tilemap             *(object)* <br>Tile             *(number)* <br> |
-| Set cell | Write one cell directly, useful for pre-placing anchors before walkers run. Does not fire On Cell Carved. | X             *(number)* <br>Y             *(number)* <br>Value             *(number)* <br> |
-| Set origin | Reposition the grid in layout space for the coordinate expressions. Pass 0 for the cell size to keep the current value. | X             *(number)* <br>Y             *(number)* <br>Cell Size             *(number)* <br> |
-| Clear marks | Remove all marks with the tag. An empty string removes every mark. | Tag             *(string)* <br> |
-| Drop marks along walk | Place tagged marks along a walker's recorded path: a candidate every N steps, kept with the given 0-1 chance, discarded when it lands within min spacing cells of a same-tag mark. Fires On Mark Placed per mark. | Walker ID             *(string)* <br>Tag             *(string)* <br>Every Steps             *(number)* <br>Chance             *(number)* <br>Min Spacing             *(number)* <br> |
-| Scatter marks | Deterministically scatter up to count tagged marks onto cells holding the value. Interior requires all 8 neighbours to match (open areas), edge requires at least one that does not (against walls). Fires On Mark Placed per mark. | Tag             *(string)* <br>Count             *(number)* <br>Cell Value             *(number)* <br>Placement             *(combo)* <br>Min Spacing             *(number)* <br> |
-| Dilate cells | Expand every region of the given value outward by one cell per iteration, widening corridors into chambers. Any cell with an 8-way neighbour holding the value is converted. Fires On Cell Carved for each newly converted cell. | Value             *(number)* <br>Iterations             *(number)* <br> |
-| Outline cells | Write the outline value into every Empty Value cell adjacent 8-way to a cell holding the value - the classic put walls around the floor pass. Fires On Cell Carved for each written cell. | Value             *(number)* <br>Outline Value             *(number)* <br> |
-| Inject random | Queue one 0-1 value for injected mode, for example AdvancedRandom.Random. A queue underrun during generation falls back to the internal PRNG and warns in debug mode. | Value             *(number)* <br> |
-| Set random source | Switch where random values come from. In injected mode generation consumes the queue filled by Inject Random, which routes every decision through another plugin's stream. | Source             *(combo)* <br> |
-| Set seed | Reset the internal PRNG with this seed. Call it before generation: the same seed with the same action order reproduces identical output. Pass AdvancedRandom.Seed here to share one master seed with the Advanced Random plugin. | Seed             *(string)* <br> |
-| Add walker | Register a walker with the given core settings, including the value it carves. Remaining fields use the Walker Definition defaults. Walkers run in registration order. | ID             *(string)* <br>Start X             *(number)* <br>Start Y             *(number)* <br>Steps             *(number)* <br>Directions             *(number)* <br>Max Turn             *(number)* <br>Tag             *(string)* <br>Carve Value             *(number)* <br> |
-| Add walker from preset | Register a walker from a named shape preset instead of raw numbers: Cave is the classic jittery carver, Corridors digs right-angled passages, River meanders in a wide ribbon, Ore Vein burrows downward, Lightning strikes down in a short jagged line, and Blob hollows out one round chamber. Presets only choose the movement settings - tune the result afterwards with the Set Walker actions, or use Add Walker for full control. | ID             *(string)* <br>Preset             *(combo)* <br>Start X             *(number)* <br>Start Y             *(number)* <br>Tag             *(string)* <br>Carve Value             *(number)* <br> |
-| Define walker | Register a walker from a full Walker Definition JSON string, for example {"id":"cave","startX":32,"startY":32,"steps":400,"directions":8,"maxTurn":180,"startAngle":0,"turnChance":1,"carveValue":1,"brushSize":1,"tag":""}. Replaces any existing walker with the same id. | Definition             *(string)* <br> |
-| Remove walker | Unregister the walker. Cells it already carved are unaffected. | ID             *(string)* <br> |
-| Run all walkers | Execute every registered walker to the end of its step budget, in registration order, firing On Cell Carved per newly carved cell and On Walker Finished per walker, then On Generation Complete. |  |
-| Run walker | Execute one walker to completion, firing its carve and finish triggers. Does not fire On Generation Complete. | ID             *(string)* <br> |
-| Run walkers by tag | Execute every registered walker carrying the tag, in registration order, then fire On Walkers By Tag Complete. Lets you stage generation in passes. An empty tag runs only untagged walkers. | Tag             *(string)* <br> |
-| Set walker brush size | Set the square brush a walker stamps each step: 1 carves a single cell, 3 a 3x3 block. The square brush never rotates; for a corridor that turns with the walker use Set Walker Dig Size instead, which overrides this while set. | ID             *(string)* <br>Brush Size             *(number)* <br> |
-| Set walker carve value | Change the integer a walker writes into the cells it visits. It applies from the walker's next step, so cells it has already carved keep their old value. Set it before running the walker to pick that walker's terrain, or change it mid-run from On Walker Stepped to lay down two values along one path. | ID             *(string)* <br>Carve Value             *(number)* <br> |
-| Set walker dig size | Make a walker dig out a rectangle that turns with it instead of a fixed square. Width is measured across the direction it faces, so it is the corridor width, and is always centred. Depth is measured along that direction and is signed: a positive digs forward from the walker's own cell, a negative digs behind it, and either way its own cell is included, so 1 and -1 both mean just that cell. A walker facing right digs a corridor width cells tall, and the same walker facing down digs one width cells wide. Pass 0 for a dimension to fall back to the walker's brush size for that axis, and 0 for both to restore the plain square brush. | ID             *(string)* <br>Width             *(number)* <br>Depth             *(number)* <br> |
-| Set walker direction weights | Bias which way a walker turns. Weights are relative, comma separated, one per direction in direction order: entry 0 is the walker's start angle and the rest follow it clockwise. A weight of 0 rules a direction out, and any entry you leave off counts as 1. Missing directions still apply, so "3,1,1" on an 8 direction walker weights the first three and leaves the other five at 1. Leave the string empty to go back to equal weights. | ID             *(string)* <br>Weights             *(string)* <br> |
-| Set walker start angle | Set the angle a walker's direction set is anchored at, in degrees: 0 is right and 90 is down, matching Construct's angle system. The walker's evenly spaced headings rotate with it, and so do its direction weights, since weight entry 0 always weighs the start angle. A walker that has not started faces the new start angle; one mid-walk snaps to the nearest of its new headings. | ID             *(string)* <br>Start Angle             *(number)* <br> |
-| Set walker steps | Set a walker's step budget. The value becomes its remaining steps, and a finished walker given steps is un-finished, so you can top a walker up and run it again to extend its path. | ID             *(string)* <br>Steps             *(number)* <br> |
-| Set walker turn chance | Set the probability per step, 0 to 1, that a walker considers turning at all. Low values give long straight runs between turns; 1 lets it reconsider its heading every step. | ID             *(string)* <br>Turn Chance             *(number)* <br> |
-| Step walker | Advance one walker by up to N steps, the animated-generation path. Fires On Walker Stepped per step and On Walker Finished when the budget is exhausted. | ID             *(string)* <br>Steps             *(number)* <br> |
+| Fill grid | Set every cell to one value. Use 0 to empty the grid. Walkers and marks are not removed. | Value             *(number)* <br> |
+| Create grid | Start again with an empty grid. Removes all walkers and marks too. You only need this to make a new map, or to change the size. | Width             *(number)* <br>Height             *(number)* <br> |
+| Create grid from tilemap | Start again with an empty grid that has the same position, size and tile size as a Tilemap in your layout. Removes all walkers and marks too. | Tilemap             *(object)* <br> |
+| Grow cells | Make every area with a value bigger on all sides. Good for making tunnels wider. | Value             *(number)* <br>Amount             *(number)* <br> |
+| Draw cells to tilemap | Set a tile on a Tilemap for every cell that has a value. Use it once for each value, such as floor, wall and water. | Value             *(number)* <br>Tilemap             *(object)* <br>Tile             *(number)* <br> |
+| Outline cells | Set the empty cells around an area to another value. Good for putting walls around a floor. | Value             *(number)* <br>Outline value             *(number)* <br> |
+| Set cell | Set the value of one cell. | X             *(number)* <br>Y             *(number)* <br>Value             *(number)* <br> |
+| Set grid position | Move the grid to another place in the layout. Create grid from tilemap does this for you. | X             *(number)* <br>Y             *(number)* <br>Cell size             *(number)* <br> |
+| Clear marks | Remove marks. Objects you created there are not destroyed. | Tag             *(string)* <br> |
+| Create objects at marks | Create an object in the middle of each marked cell. | Tag             *(string)* <br>Object             *(object)* <br>Layer             *(layer)* <br> |
+| Place marks along path | Follow the path a walker has taken and place marks on it. Good for coin trails. Run the walker first. | Walker ID             *(string)* <br>Tag             *(string)* <br>Every steps             *(number)* <br>Chance             *(number)* <br>Spacing             *(number)* <br> |
+| Scatter marks | Pick random cells and remember them with a tag, such as "coin". Then use Create objects at marks. | Tag             *(string)* <br>Count             *(number)* <br>Cell value             *(number)* <br>Placement             *(combo)* <br>Spacing             *(number)* <br> |
+| Inject random | Old version. Use Set seed instead. | Value             *(number)* <br> |
+| Set random source | Old version. Use Set seed instead. | Source             *(combo)* <br> |
+| Set seed | The same seed always makes the same map. Use it before Run walkers, for example for a daily level. | Seed             *(string)* <br> |
+| Add custom walker | Add a walker with your own settings instead of a ready-made shape. Nothing happens until you use Run walkers. | Walker ID             *(string)* <br>Start X             *(number)* <br>Start Y             *(number)* <br>Steps             *(number)* <br>Directions             *(number)* <br>Max turn             *(number)* <br>Tag             *(string)* <br>Cell value             *(number)* <br> |
+| Add walker | Add a walker that digs a ready-made shape. Nothing happens until you use Run walkers. | Walker ID             *(string)* <br>Shape             *(combo)* <br>Start X             *(number)* <br>Start Y             *(number)* <br>Tag             *(string)* <br>Cell value             *(number)* <br> |
+| Define walker | Old version. Use Add custom walker and Set walker setting instead. | Definition             *(string)* <br> |
+| Remove walker | Remove a walker. The cells it has already dug stay. | Walker ID             *(string)* <br> |
+| Run walkers | Make the map: the walkers walk all their steps at once. Then On generation complete triggers. | Tag or ID             *(string)* <br> |
+| Run walker | Old version. Use Run walkers with the ID instead. | ID             *(string)* <br> |
+| Run walkers by tag | Old version. Use Run walkers with the tag instead. | Tag             *(string)* <br> |
+| Set walker brush size | Old version. Use Set walker setting instead. | ID             *(string)* <br>Brush Size             *(number)* <br> |
+| Set walker carve value | Old version. Use Set walker setting instead. | ID             *(string)* <br>Carve Value             *(number)* <br> |
+| Set walker dig size | Old version. Use Set walker setting instead. | ID             *(string)* <br>Width             *(number)* <br>Depth             *(number)* <br> |
+| Set walker direction chances | Make a walker prefer some directions. "3,1,1,1" goes in the first direction three times as often. | Walker ID             *(string)* <br>Chances             *(string)* <br> |
+| Set walker setting | Change one setting of a walker, before or while it walks. | Walker ID             *(string)* <br>Setting             *(combo)* <br>Value             *(number)* <br> |
+| Set walker start angle | Old version. Use Set walker setting instead. | ID             *(string)* <br>Start Angle             *(number)* <br> |
+| Set walker steps | Old version. Use Set walker setting instead. | ID             *(string)* <br>Steps             *(number)* <br> |
+| Set walker turn chance | Old version. Use Set walker setting instead. | ID             *(string)* <br>Turn Chance             *(number)* <br> |
+| Step walkers | Walk only a few steps. Use it in Every tick or Every X seconds to watch the map being made. | Tag or ID             *(string)* <br>Steps             *(number)* <br> |
 
 
 ---
 ## Conditions
 | Condition | Description | Params
 | --- | --- | --- |
-| Is cell value | True if the cell holds exactly the given value. Out-of-bounds cells match nothing. | X *(number)* <br>Y *(number)* <br>Value *(number)* <br> |
-| Is inside grid | True if the coordinates fall within the current grid. | X *(number)* <br>Y *(number)* <br> |
-| Has mark at | True if a mark with the tag sits on that cell. An empty tag matches any mark. | X *(number)* <br>Y *(number)* <br>Tag *(string)* <br> |
-| On mark placed | Fires once per mark from Drop Marks Along Walk and Scatter Marks. Use MarkX, MarkY and MarkTag inside. An empty filter matches all tags. | Tag *(string)* <br> |
-| Has walker | True if a walker with the id is currently registered. | ID *(string)* <br> |
-| On cell carved | Fires once per cell whose value changes during walker runs, dilation or outlining. Use CarvedX, CarvedY, CarvedValue and WalkerID inside. On big grids prefer iterating results after generation over per-cell spawning here. |  |
-| On generation complete | Fires after Run All Walkers finishes every walker. The idiomatic place to run mark passes and paint your tilemap via the Count and Index expressions. |  |
-| On walker finished | Fires when a walker exhausts its step budget or runs out of legal moves. WalkerX and WalkerY give its final cell, useful for chaining the next walker onto this one's endpoint. An empty filter matches all walkers. | ID *(string)* <br> |
-| On walkers by tag complete | Fires after a Run Walkers By Tag call finishes its whole batch. The batch tag is readable via WalkerTag inside. An empty filter matches any batch. | Tag *(string)* <br> |
-| On walker stepped | Fires after each step of Step Walker only, batch runs skip it for speed. WalkerX, WalkerY, WalkerAngle and WalkerStepsLeft are valid inside. An empty filter matches all walkers. | ID *(string)* <br> |
+| For each cell | Repeat the event for every cell with a value. Use CurX, CurY, CurLayoutX and CurLayoutY to get the cell. | Value *(number)* <br> |
+| Cell has value | True if the cell has this value. Always false outside the grid. | X *(number)* <br>Y *(number)* <br>Value *(number)* <br> |
+| Cell is inside grid | True if there is a cell at this column and row. | X *(number)* <br>Y *(number)* <br> |
+| For each mark | Repeat the event for every mark. Use CurX, CurY, CurLayoutX, CurLayoutY and CurTag to get the mark. | Tag *(string)* <br> |
+| Cell has mark | True if there is a mark on the cell. | X *(number)* <br>Y *(number)* <br>Tag *(string)* <br> |
+| On mark placed | Triggers for each mark placed by Scatter marks and Place marks along path. | Tag *(string)* <br> |
+| Walker exists | True if there is a walker with this ID. | Walker ID *(string)* <br> |
+| On cell changed | Triggers for each cell that changes while walkers run, or with Grow cells and Outline cells. For big maps, For each cell in On generation complete is faster. |  |
+| On generation complete | Triggers when Run walkers is done, or when Step walkers finishes the last walker of a group. Draw your map and place objects here. | Tag or ID *(string)* <br> |
+| On walker finished | Triggers when one walker has no steps left. CurX and CurY are where it ended, a good place for an exit. | Walker ID *(string)* <br> |
+| On walkers by tag complete | Old version. Use On generation complete with the tag instead. | Tag *(string)* <br> |
+| On walker stepped | Triggers after each step made with Step walkers. Run walkers does not trigger this. | Walker ID *(string)* <br> |
 
 
 ---
 ## Expressions
 | Expression | Description | Return Type | Params
 | --- | --- | --- | --- |
-| AsText | The grid as text, one character per cell and one line per row. Character N of Characters stands for value N, so ".#" shows empty cells as dots and value 1 as #; values with no character show as ?. Set a Text object to this to see the whole map at a glance. | string | Characters *(string)* <br> | 
-| CellToLayoutX | Layout X of the cell's centre, from Origin X and Cell Size. | number | X *(number)* <br> | 
-| CellToLayoutY | Layout Y of the cell's centre, from Origin Y and Cell Size. | number | Y *(number)* <br> | 
-| CellValue | Value at the cell. Returns the Empty Value for out-of-bounds queries. | number | X *(number)* <br>Y *(number)* <br> | 
-| CountCells | Total cells currently holding the value. Pairs with GetCellXByIndex and GetCellYByIndex to iterate results. | number | Value *(number)* <br> | 
-| GetCellXByIndex | X of the index-th cell holding the value, 0-based in a stable left-to-right, top-to-bottom order. Returns -1 when out of range. | number | Value *(number)* <br>Index *(number)* <br> | 
-| GetCellYByIndex | Y of the index-th cell holding the value, 0-based in a stable left-to-right, top-to-bottom order. Returns -1 when out of range. | number | Value *(number)* <br>Index *(number)* <br> | 
-| GridHeight | Current grid height in cells. | number |  | 
-| GridWidth | Current grid width in cells. | number |  | 
-| LayoutToX | Cell X containing the layout X coordinate. May fall outside the grid. | number | X *(number)* <br> | 
-| LayoutToY | Cell Y containing the layout Y coordinate. May fall outside the grid. | number | Y *(number)* <br> | 
-| NeighbourCount | How many of the 8 neighbours hold the given value, handy for autotiling and custom placement rules. Off-grid neighbours never match. | number | X *(number)* <br>Y *(number)* <br>Value *(number)* <br> | 
-| CountMarks | Marks with the tag. An empty tag counts every mark. Pairs with GetMarkXByIndex and GetMarkYByIndex to iterate results. | number | Tag *(string)* <br> | 
-| GetMarkXByIndex | X of the index-th mark with the tag, 0-based in placement order. Returns -1 when out of range. | number | Tag *(string)* <br>Index *(number)* <br> | 
-| GetMarkYByIndex | Y of the index-th mark with the tag, 0-based in placement order. Returns -1 when out of range. | number | Tag *(string)* <br>Index *(number)* <br> | 
-| MarkTag | Tag of the mark just placed, inside On Mark Placed. | string |  | 
-| MarkX | X of the mark just placed, inside On Mark Placed. | number |  | 
-| MarkY | Y of the mark just placed, inside On Mark Placed. | number |  | 
-| CurrentSeed | The seed the PRNG was last set with. | string |  | 
-| CarvedValue | Value just written into the cell, inside On Cell Carved. | number |  | 
-| CarvedX | X of the cell just written, inside On Cell Carved. | number |  | 
-| CarvedY | Y of the cell just written, inside On Cell Carved. | number |  | 
-| WalkerAngle | Current heading of the triggering walker in degrees, 0 = right and 90 = down. Reads 0 outside walker triggers. | number |  | 
-| WalkerID | ID of the triggering walker, inside walker triggers and On Cell Carved. Empty for post-processing passes and outside triggers. | string |  | 
-| WalkerStepsLeft | Remaining step budget of the triggering walker. Reads 0 outside walker triggers. | number |  | 
-| WalkerTag | Tag of the triggering walker, inside walker triggers and On Cell Carved, or the batch tag inside On Walkers By Tag Complete. | string |  | 
-| WalkerX | Current X of the triggering walker. Reads 0 outside walker triggers. | number |  | 
-| WalkerY | Current Y of the triggering walker. Reads 0 outside walker triggers. | number |  | 
+| CurLayoutX | X position in the layout of the middle of the current cell. Use it to create an object there. | number |  | 
+| CurLayoutY | Y position in the layout of the middle of the current cell. Use it to create an object there. | number |  | 
+| CurTag | The tag of the current mark or walker. | string |  | 
+| CurValue | The value of the current cell in For each cell, For each mark and triggers such as On mark placed. | number |  | 
+| CurX | The column of the current cell in For each cell, For each mark and triggers such as On mark placed. | number |  | 
+| CurY | The row of the current cell in For each cell, For each mark and triggers such as On mark placed. | number |  | 
+| AsText | The whole map as text, for a quick look in a Text object. ".#" shows value 0 as a dot and value 1 as #. | string | Characters *(string)* <br> | 
+| CellToLayoutX | X position in the layout of the middle of a cell. | number | X *(number)* <br> | 
+| CellToLayoutY | Y position in the layout of the middle of a cell. | number | Y *(number)* <br> | 
+| CellValue | The value of a cell. Outside the grid this is the Empty value property. | number | X *(number)* <br>Y *(number)* <br> | 
+| CountCells | How many cells have a value. | number | Value *(number)* <br> | 
+| GetCellXByIndex | Old version. Use For each cell and CurX instead. | number | Value *(number)* <br>Index *(number)* <br> | 
+| GetCellYByIndex | Old version. Use For each cell and CurY instead. | number | Value *(number)* <br>Index *(number)* <br> | 
+| GridHeight | How many cells high the grid is. | number |  | 
+| GridWidth | How many cells wide the grid is. | number |  | 
+| LayoutToCellX | The column of the cell at an X position in the layout, such as Mouse.X. | number | X *(number)* <br> | 
+| LayoutToCellY | The row of the cell at a Y position in the layout, such as Mouse.Y. | number | Y *(number)* <br> | 
+| LayoutToX | Old version. Use LayoutToCellX instead. | number | X *(number)* <br> | 
+| LayoutToY | Old version. Use LayoutToCellY instead. | number | Y *(number)* <br> | 
+| NeighbourCount | How many of the 8 cells around a cell have a value. | number | X *(number)* <br>Y *(number)* <br>Value *(number)* <br> | 
+| CountMarks | How many marks there are with a tag. "" counts all marks. | number | Tag *(string)* <br> | 
+| GetMarkXByIndex | Old version. Use For each mark and CurX instead. | number | Tag *(string)* <br>Index *(number)* <br> | 
+| GetMarkYByIndex | Old version. Use For each mark and CurY instead. | number | Tag *(string)* <br>Index *(number)* <br> | 
+| MarkTag | Old version. Use CurTag instead. | string |  | 
+| MarkX | Old version. Use CurX instead. | number |  | 
+| MarkY | Old version. Use CurY instead. | number |  | 
+| CurrentSeed | The seed of this map. Show or save it to make the same map again. | string |  | 
+| CarvedValue | Old version. Use CurValue instead. | number |  | 
+| CarvedX | Old version. Use CurX instead. | number |  | 
+| CarvedY | Old version. Use CurY instead. | number |  | 
+| WalkerAngle | The direction of the walker in degrees in On walker finished, On walker stepped and On cell changed. | number |  | 
+| WalkerID | The ID of the walker in On walker finished, On walker stepped and On cell changed. | string |  | 
+| WalkerStepsLeft | How many steps the walker has left in On walker finished, On walker stepped and On cell changed. | number |  | 
+| WalkerTag | Old version. Use CurTag instead. | string |  | 
+| WalkerX | Old version. Use CurX instead. | number |  | 
+| WalkerY | Old version. Use CurY instead. | number |  | 
 
 
 ---
@@ -159,6 +180,24 @@ npm run dev
 - **Added:** Create Grid now takes a negative width or height to mean "use the Grid Width / Grid Height property". The property-sized grid is still built automatically when the layout starts, so Create Grid is only needed for a different size. Add Walker now takes a Carve Value, so a walker can write any integer without dropping to a Define Walker JSON string, and the new Set Walker Carve Value action changes it on an existing walker - from On Walker Stepped it lets one walker lay down two materials along a single path.
 - **Changed:** BREAKING: column/row wording is gone from the whole API. Grid size expressions are now GridWidth and GridHeight; every cell coordinate is X/Y - GetCellXByIndex, GetCellYByIndex, LayoutToX, LayoutToY, MarkX, MarkY, GetMarkXByIndex, GetMarkYByIndex, CarvedX, CarvedY, WalkerX, WalkerY. Action and condition parameters are renamed to X and Y (Add Walker takes Start X and Start Y), the Walker Definition JSON uses startX and startY, and savegames written by 1.0.0.0 no longer load.
 - **Fixed:** Create Grid no longer treats a width or height of 0 as a silent request for the property default; it warns and falls back instead of leaving an unusable grid.
+
+**1.3.0.0**
+- **Added:** - Example project with ten small scenes, one for each feature, and a level in the style of Nuclear Throne.
+- **Added:** - Create grid from tilemap: the grid gets its size and position from a Tilemap in your layout.
+- **Added:** - Create objects at marks: creates coins, enemies and more in one action.
+- **Added:** - For each cell and For each mark, with CurX, CurY, CurLayoutX, CurLayoutY, CurValue and CurTag. No more loops with indexes.
+- **Added:** - Set walker setting: one action for every setting of a walker.
+- **Added:** - Run walkers and Step walkers can use an ID, a tag, or blank for all walkers.
+- **Added:** - LayoutToCellX and LayoutToCellY expressions.
+- **Added:** - Mistakes, such as a wrong walker ID, are shown in the browser console in every preview.
+- **Added:** - Walker IDs and tags autocomplete.
+- **Changed:** - Plainer names and descriptions, such as Grow cells instead of Dilate cells.
+- **Changed:** - Fewer actions, conditions and expressions to choose from: 52 instead of 66.
+- **Changed:** - The old versions are hidden but still work, so existing projects do not need changes. The same seed still makes the same map.
+- **Changed:** - New walkers start in the middle of the grid.
+- **Changed:** - Shorter, rewritten guide in plain language.
+- **Fixed:** - On walker finished no longer triggers for the wrong walker when another event runs a walker inside it.
+- **Fixed:** - The example download link in the README.
 
 **1.2.0.0**
 - **Added:** - AsText expression: the grid as text, one character per cell, for instant visualisation in a Text object.

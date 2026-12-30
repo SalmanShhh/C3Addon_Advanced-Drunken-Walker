@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Define walker",
-  displayText: "{my} define walker from [i]{0}[/i]",
-  description:
-    'Register a walker from a full Walker Definition JSON string, for example {"id":"cave","startX":32,"startY":32,"steps":400,"directions":8,"maxTurn":180,"startAngle":0,"turnChance":1,"carveValue":1,"brushSize":1,"tag":""}. Replaces any existing walker with the same id.',
+  displayText: "Define walker from {0}",
+  description: "Old version. Use Add custom walker and Set walker setting instead.",
   params: [
     {
       id: "definition",

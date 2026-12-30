@@ -1,9 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "number",
-  description:
-    "X of the index-th mark with the tag, 0-based in placement order. Returns -1 when out of range.",
+  description: "Old version. Use For each mark and CurX instead.",
   params: [
     {
       id: "tag",

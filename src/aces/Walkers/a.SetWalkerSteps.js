@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set walker steps",
-  displayText: "{my} set walker [b]{0}[/b] steps to [i]{1}[/i]",
-  description:
-    "Set a walker's step budget. The value becomes its remaining steps, and a finished walker given steps is un-finished, so you can top a walker up and run it again to extend its path.",
+  displayText: "Set walker {0} steps to {1}",
+  description: "Old version. Use Set walker setting instead.",
   params: [
     {
       id: "walkerId",

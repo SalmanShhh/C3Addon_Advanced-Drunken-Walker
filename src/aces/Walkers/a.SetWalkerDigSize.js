@@ -1,12 +1,11 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set walker dig size",
   displayText:
-    "{my} set walker [b]{0}[/b] dig size to [i]{1}[/i] wide by [i]{2}[/i] deep",
-  description:
-    "Make a walker dig out a rectangle that turns with it instead of a fixed square. Width is measured across the direction it faces, so it is the corridor width, and is always centred. Depth is measured along that direction and is signed: a positive digs forward from the walker's own cell, a negative digs behind it, and either way its own cell is included, so 1 and -1 both mean just that cell. A walker facing right digs a corridor width cells tall, and the same walker facing down digs one width cells wide. Pass 0 for a dimension to fall back to the walker's brush size for that axis, and 0 for both to restore the plain square brush.",
+    "Set walker {0} dig size to {1} wide by {2} deep",
+  description: "Old version. Use Set walker setting instead.",
   params: [
     {
       id: "walkerId",

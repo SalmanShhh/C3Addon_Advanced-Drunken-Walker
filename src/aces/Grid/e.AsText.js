@@ -3,12 +3,12 @@ export const config = {
   isDeprecated: false,
   returnType: "string",
   description:
-    'The grid as text, one character per cell and one line per row. Character N of Characters stands for value N, so ".#" shows empty cells as dots and value 1 as #; values with no character show as ?. Set a Text object to this to see the whole map at a glance.',
+    "The whole map as text, for a quick look in a Text object. \".#\" shows value 0 as a dot and value 1 as #.",
   params: [
     {
       id: "characters",
       name: "Characters",
-      desc: 'One character per value, in value order. ".#" maps value 0 to a dot and value 1 to #.',
+      desc: "One character for each value, starting with value 0.",
       type: "string",
     },
   ],

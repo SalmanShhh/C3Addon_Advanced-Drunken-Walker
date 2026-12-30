@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Run walker",
-  displayText: "{my} run walker [b]{0}[/b]",
-  description:
-    "Execute one walker to completion, firing its carve and finish triggers. Does not fire On Generation Complete.",
+  displayText: "Run walker {0}",
+  description: "Old version. Use Run walkers with the ID instead.",
   params: [
     {
       id: "walkerId",

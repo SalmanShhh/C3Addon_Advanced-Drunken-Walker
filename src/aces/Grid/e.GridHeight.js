@@ -2,7 +2,8 @@ export const config = {
   highlight: false,
   isDeprecated: false,
   returnType: "number",
-  description: "Current grid height in cells.",
+  description:
+    "How many cells high the grid is.",
   params: [],
 };
 

@@ -1,8 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "string",
-  description: "Tag of the mark just placed, inside On Mark Placed.",
+  description: "Old version. Use CurTag instead.",
   params: [],
 };
 

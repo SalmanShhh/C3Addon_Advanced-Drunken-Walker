@@ -13,8 +13,12 @@
  *
  * Triggers: Construct matches a filtered trigger by re-running the condition
  * during the _trigger() call, so context fields (_ctxWalker, _carved*, _mark*)
- * must be assigned before _trigger(), never after. Every ACE handler is a
+ * must be assigned before _fire(), never after. Every ACE handler is a
  * one-line call into the "ACE implementations" section at the bottom.
+ *
+ * Compatibility: deprecated ACEs are hidden in the editor but must keep working
+ * exactly as they did, so projects made with older versions stay the same. The
+ * _ctx* fields serve those old expressions; _cur serves CurX, CurY and friends.
  */
 
 import { id, addonType } from "../../config.caw.js";
@@ -31,6 +35,22 @@ const RANDOM_SOURCE = { INTERNAL: 0, INJECTED: 1 };
 // Mirrors the `placement` parameter of src/aces/Marks/a.ScatterMarks.js:
 // any cell / all 8 neighbours matching / at least one neighbour differing.
 const PLACEMENT = { ANY: 0, INTERIOR: 1, EDGE: 2 };
+
+// Mirrors the `setting` parameter of src/aces/Walkers/a.SetWalkerSetting.js.
+const WALKER_SETTING = {
+  STEPS: 0,
+  DIRECTIONS: 1,
+  MAX_TURN: 2,
+  TURN_CHANCE: 3,
+  START_ANGLE: 4,
+  BRUSH_SIZE: 5,
+  DIG_WIDTH: 6,
+  DIG_DEPTH: 7,
+  CELL_VALUE: 8,
+};
+
+// What CurX, CurY and the other Cur expressions read before anything happened.
+const NOTHING_CURRENT = { x: 0, y: 0, value: 0, tag: "", walkerId: "" };
 
 // Fallbacks for every optional Walker Definition field. Add Walker fills in
 // what it does not expose from here, and Define Walker falls back to it for
@@ -67,6 +87,22 @@ const OCTANT_DY = [0, 1, 1, 1, 0, -1, -1, -1];
 
 // How many bytes to hand String.fromCharCode at once when base64-packing.
 const B64_CHUNK = 0x8000;
+
+// The headings a walker can take and the grid neighbour each one leads to:
+// `directions` evenly spaced angles anchored at startAngle. Movement is
+// quantised to the 8 grid neighbours, so each heading also gets its nearest
+// octant, resolved once here rather than per step. (Math.round(x / 45) yields 8
+// just under 360, hence % 8.)
+function buildHeadings(directions, startAngle) {
+  const headings = [];
+  const octants = [];
+  for (let i = 0; i < directions; i++) {
+    const angle = normAngle(startAngle + (i * 360) / directions);
+    headings.push(angle);
+    octants.push(Math.round(angle / 45) % 8);
+  }
+  return { headings, octants };
+}
 
 // Slack for angle comparisons, so a maxTurn of 45 still reaches a heading
 // that floating point computed as 45.000000000000004.
@@ -211,6 +247,7 @@ export default function (parentClass) {
       this._injectedIndex = 0;
 
       this._debug = false;
+      this._warned = new Set(); // so a preview reports each mistake once
 
       // --- walkers and marks ---
       this._walkers = new Map();
@@ -232,6 +269,10 @@ export default function (parentClass) {
       this._ctxMarkX = 0;
       this._ctxMarkY = 0;
       this._ctxMarkTag = "";
+
+      // What the Cur expressions and the trigger filters read. See _fire().
+      this._cur = NOTHING_CURRENT;
+      this._triggerDepth = 0;
 
       // Properties are read positionally, which is why config.caw.js warns
       // against reordering them:
@@ -287,6 +328,50 @@ export default function (parentClass) {
       super._trigger(self.C3[AddonTypeMap[addonType]][id].Cnds[method]);
     }
 
+    // Fires a trigger with `cur` as the current cell, mark or walker. An event
+    // can start another walker, which fires more triggers before this one is
+    // done, so the outer values are put back afterwards. The outermost trigger
+    // keeps its values, for actions after a Wait.
+    _fire(method, cur) {
+      const outer = this._cur;
+      this._cur = cur;
+      this._triggerDepth++;
+      try {
+        this._trigger(method);
+      } finally {
+        this._triggerDepth--;
+        if (this._triggerDepth > 0) this._cur = outer;
+      }
+    }
+
+    _walkerCur(walker) {
+      return {
+        x: walker.x,
+        y: walker.y,
+        value: walker.carveValue,
+        tag: walker.tag,
+        walkerId: walker.id,
+      };
+    }
+
+    // Runs the event once per item, for the looping conditions. `list` must not
+    // change while looping, so callers pass a copy or an immutable list.
+    _loopOver(list, toCur) {
+      const outer = this._cur;
+      const loop = this.runtime.sdk.createLoopingConditionContext();
+      try {
+        for (const item of list) {
+          this._cur = toCur(item);
+          loop.retrigger();
+          if (loop.isStopped) break;
+        }
+      } finally {
+        loop.release();
+        this._cur = outer;
+      }
+      return false;
+    }
+
     // Scripting API: subscribe to a trigger.
     on(tag, callback, options) {
       if (!this.events[tag]) {
@@ -332,9 +417,32 @@ export default function (parentClass) {
       console.log("[Advanced Drunken Walker]", ...args);
     }
 
+    // Mistakes are reported in every preview, once each, so that an empty map
+    // explains itself. Debug Mode reports them every time, in exports too.
     _warn(...args) {
-      if (!this._debug) return;
+      if (!this._debug) {
+        if (this.runtime?.platformInfo?.exportType !== "preview") return;
+        const message = args.join(" ");
+        if (this._warned.has(message)) return;
+        this._warned.add(message);
+      }
       console.warn("[Advanced Drunken Walker]", ...args);
+    }
+
+    // The walker with this ID, or null with a warning that names the real ones.
+    _findWalker(action, walkerId) {
+      const walker = this._walkers.get(String(walkerId));
+      if (walker) return walker;
+      this._warn(
+        action + ': there is no walker "' + walkerId + '". Walkers:',
+        this._walkerNames()
+      );
+      return null;
+    }
+
+    _walkerNames() {
+      if (this._walkers.size === 0) return "(none, use Add walker first)";
+      return Array.from(this._walkers.keys(), (id) => '"' + id + '"').join(", ");
     }
 
     // ---------------------------------------------------------------------
@@ -421,7 +529,13 @@ export default function (parentClass) {
       this._ctxCarvedValue = value;
       this._ctxWalker = walker || null;
       this._ctxTag = walker ? walker.tag : "";
-      this._trigger("OnCellCarved");
+      this._fire("OnCellCarved", {
+        x,
+        y,
+        value,
+        tag: this._ctxTag,
+        walkerId: walker ? walker.id : "",
+      });
       return true;
     }
 
@@ -508,17 +622,7 @@ export default function (parentClass) {
         toNumber(raw.startAngle, WALKER_DEFAULTS.startAngle)
       );
 
-      // The direction set: `directions` evenly spaced headings anchored at
-      // startAngle. Movement is quantised to the 8 grid neighbours, so each
-      // heading also gets its nearest octant, resolved once here rather than
-      // per step. (Math.round(x / 45) yields 8 just under 360, hence % 8.)
-      const headings = [];
-      const octants = [];
-      for (let i = 0; i < directions; i++) {
-        const angle = normAngle(startAngle + (i * 360) / directions);
-        headings.push(angle);
-        octants.push(Math.round(angle / 45) % 8);
-      }
+      const { headings, octants } = buildHeadings(directions, startAngle);
 
       const walker = {
         // configuration
@@ -586,7 +690,7 @@ export default function (parentClass) {
           "starts at (" + walker.startX + ", " + walker.startY + "),",
           "outside the",
           this._width + " x " + this._height,
-          "grid - it will finish immediately without carving anything"
+          "grid, so it will not dig anything"
         );
       }
 
@@ -736,7 +840,7 @@ export default function (parentClass) {
       walker.finished = true;
       this._ctxWalker = walker;
       this._ctxTag = walker.tag;
-      this._trigger("OnWalkerFinished");
+      this._fire("OnWalkerFinished", this._walkerCur(walker));
       this._log("walker finished", walker.id, walker.x, walker.y);
     }
 
@@ -885,7 +989,7 @@ export default function (parentClass) {
       this._ctxMarkX = x;
       this._ctxMarkY = y;
       this._ctxMarkTag = tag;
-      this._trigger("OnMarkPlaced");
+      this._fire("OnMarkPlaced", this._markCur(mark));
     }
 
     // Spacing tester for one mark pass, pre-loaded with the same-tag marks
@@ -1137,6 +1241,7 @@ export default function (parentClass) {
 
       this._ctxWalker = null;
       this._ctxTag = "";
+      this._cur = NOTHING_CURRENT;
     }
 
     // =====================================================================
@@ -1187,6 +1292,30 @@ export default function (parentClass) {
       this._clearAllMarks();
       this._allocGrid(w, h);
       this._log("created grid", w, "x", h);
+    }
+
+    // Create Grid From Tilemap. Makes the grid match a tilemap placed in the
+    // layout, so that size, cell size and position need no typing at all. Uses
+    // the size of the object rather than the size of its map data, because that
+    // is the size people see in the Layout View.
+    _createGridFromTilemap(objectClass) {
+      const tilemap = objectClass?.getPickedInstances?.()[0];
+      if (!tilemap || typeof tilemap.setTileAt !== "function") {
+        this._warn(
+          "Create grid from tilemap: there is no Tilemap in this layout"
+        );
+        return;
+      }
+      if (tilemap.tileWidth !== tilemap.tileHeight) {
+        this._warn(
+          "Create grid from tilemap: the tiles are not square, so CurLayoutY and CellToLayoutY will not line up"
+        );
+      }
+      this._setOrigin(tilemap.x, tilemap.y, tilemap.tileWidth);
+      this._createGrid(
+        Math.max(1, Math.round(tilemap.width / tilemap.tileWidth)),
+        Math.max(1, Math.round(tilemap.height / tilemap.tileHeight))
+      );
     }
 
     // Clear Grid. Deliberately does not touch walkers, marks or the PRNG.
@@ -1267,13 +1396,13 @@ export default function (parentClass) {
     // unchanged.
     _drawCellsToTilemap(value, objectClass, tile) {
       if (!objectClass) {
-        this._warn("Draw Cells To Tilemap: no tilemap object was chosen");
+        this._warn("Draw cells to tilemap: no Tilemap was chosen");
         return;
       }
       const cells = this._cellsWithValue(Math.floor(Number(value)) | 0);
       if (!cells || cells.length === 0) {
         this._warn(
-          "Draw Cells To Tilemap: no cells hold the value",
+          "Draw cells to tilemap: no cell has the value",
           Math.floor(Number(value)) | 0
         );
         return;
@@ -1284,7 +1413,7 @@ export default function (parentClass) {
       for (const inst of objectClass.getPickedInstances()) {
         if (typeof inst.setTileAt !== "function") {
           this._warn(
-            "Draw Cells To Tilemap: the chosen object is not a Tilemap"
+            "Draw cells to tilemap: the chosen object is not a Tilemap"
           );
           return;
         }
@@ -1294,7 +1423,7 @@ export default function (parentClass) {
         drewTo++;
       }
       if (drewTo === 0) {
-        this._warn("Draw Cells To Tilemap: no tilemap instances are picked");
+        this._warn("Draw cells to tilemap: there is no Tilemap in this layout, or none is picked");
       }
     }
 
@@ -1344,6 +1473,45 @@ export default function (parentClass) {
       const i = Math.floor(Number(index));
       if (!list || i < 0 || i >= list.length) return -1;
       return Math.floor(list[i] / this._width);
+    }
+
+    // For Each Cell. _cellsWithValue rebuilds its lists instead of editing
+    // them, so changing cells inside the loop is safe.
+    _forEachCell(value) {
+      const wanted = Math.floor(Number(value)) | 0;
+      const width = this._width;
+      return this._loopOver(this._cellsWithValue(wanted) || [], (index) => ({
+        x: index % width,
+        y: Math.floor(index / width),
+        value: wanted,
+        tag: "",
+        walkerId: "",
+      }));
+    }
+
+    // CurX, CurY, CurValue, CurTag, CurLayoutX, CurLayoutY.
+    _curX() {
+      return this._cur.x;
+    }
+
+    _curY() {
+      return this._cur.y;
+    }
+
+    _curValue() {
+      return this._cur.value;
+    }
+
+    _curTag() {
+      return this._cur.tag;
+    }
+
+    _curLayoutX() {
+      return this._cellToLayoutX(this._cur.x);
+    }
+
+    _curLayoutY() {
+      return this._cellToLayoutY(this._cur.y);
     }
 
     // --- Randomness ------------------------------------------------------
@@ -1443,11 +1611,8 @@ export default function (parentClass) {
     // walker's direction i, where 0 is startAngle and the rest follow it
     // clockwise. An empty string restores equal weights.
     _setWalkerDirectionWeights(walkerId, weights) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Direction Weights: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker direction chances", walkerId);
+      if (!walker) return;
       walker.weights = parseWeights(weights, walker.directions);
       this._log("walker", walker.id, "direction weights", walker.weights);
     }
@@ -1457,11 +1622,8 @@ export default function (parentClass) {
     // walker clears. Passing 0 for a dimension falls back to the square brush
     // size for that axis, and 0 for both restores the plain square brush.
     _setWalkerDigSize(walkerId, width, height) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Dig Size: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker dig size", walkerId);
+      if (!walker) return;
       walker.brushWidth = normaliseDigExtent(width);
       walker.brushHeight = normaliseDigExtent(height);
       this._log(
@@ -1476,11 +1638,8 @@ export default function (parentClass) {
     // so cells it has already written keep the value they were given - which
     // is what lets one walker lay down two values along a single path.
     _setWalkerCarveValue(walkerId, value) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Carve Value: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker cell value", walkerId);
+      if (!walker) return;
       walker.carveValue = Math.floor(toNumber(value, walker.carveValue)) | 0;
       this._log("walker", walker.id, "carve value", walker.carveValue);
     }
@@ -1489,11 +1648,8 @@ export default function (parentClass) {
     // a finished walker with steps to spend is un-finished, so "give it more
     // steps and run it again" works the way a beginner expects.
     _setWalkerSteps(walkerId, steps) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Steps: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker steps", walkerId);
+      if (!walker) return;
       const budget = Math.max(0, Math.floor(toNumber(steps, walker.steps)));
       walker.steps = budget;
       walker.stepsLeft = budget;
@@ -1503,11 +1659,8 @@ export default function (parentClass) {
 
     // Set Walker Turn Chance.
     _setWalkerTurnChance(walkerId, chance) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Turn Chance: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker turn chance", walkerId);
+      if (!walker) return;
       walker.turnChance = clamp(toNumber(chance, walker.turnChance), 0, 1);
       this._log("walker", walker.id, "turn chance", walker.turnChance);
     }
@@ -1515,11 +1668,8 @@ export default function (parentClass) {
     // Set Walker Brush Size. Leaves any oriented dig size alone: the square
     // brush only applies while brushWidth and brushHeight are unset.
     _setWalkerBrushSize(walkerId, size) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Brush Size: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker brush size", walkerId);
+      if (!walker) return;
       walker.brushSize = Math.max(
         1,
         Math.floor(toNumber(size, walker.brushSize))
@@ -1532,20 +1682,20 @@ export default function (parentClass) {
     // them. Weights are positional relative to the start angle, which means
     // they rotate with it - entry 0 still weighs the new start angle.
     _setWalkerStartAngle(walkerId, angle) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Set Walker Start Angle: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Set walker start angle", walkerId);
+      if (!walker) return;
       const startAngle = normAngle(toNumber(angle, walker.startAngle));
       walker.startAngle = startAngle;
-      const headings = [];
-      const octants = [];
-      for (let i = 0; i < walker.directions; i++) {
-        const heading = normAngle(startAngle + (i * 360) / walker.directions);
-        headings.push(heading);
-        octants.push(Math.round(heading / 45) % 8);
-      }
+      this._rebuildHeadings(walker);
+      this._log("walker", walker.id, "start angle", startAngle);
+    }
+
+    // After a change to the start angle or the number of directions.
+    _rebuildHeadings(walker) {
+      const { headings, octants } = buildHeadings(
+        walker.directions,
+        walker.startAngle
+      );
       walker.headings = headings;
       walker.octants = octants;
       // `angle` must stay a member of `headings` - _advanceWalker looks its
@@ -1565,7 +1715,42 @@ export default function (parentClass) {
         }
         walker.angle = headings[best];
       }
-      this._log("walker", walker.id, "start angle", startAngle);
+    }
+
+    // Set Walker Setting. One action for every number a walker has.
+    _setWalkerSetting(walkerId, setting, value) {
+      const walker = this._findWalker("Set walker setting", walkerId);
+      if (!walker) return;
+      switch (setting) {
+        case WALKER_SETTING.STEPS:
+          return this._setWalkerSteps(walkerId, value);
+        case WALKER_SETTING.DIRECTIONS:
+          walker.directions = clamp(
+            Math.round(toNumber(value, walker.directions)),
+            1,
+            8
+          );
+          // Keeps the chances already set, and fills in 1 for new directions.
+          walker.weights = parseWeights(walker.weights, walker.directions);
+          return this._rebuildHeadings(walker);
+        case WALKER_SETTING.MAX_TURN:
+          walker.maxTurn = clamp(toNumber(value, walker.maxTurn), 0, 180);
+          return;
+        case WALKER_SETTING.TURN_CHANCE:
+          return this._setWalkerTurnChance(walkerId, value);
+        case WALKER_SETTING.START_ANGLE:
+          return this._setWalkerStartAngle(walkerId, value);
+        case WALKER_SETTING.BRUSH_SIZE:
+          return this._setWalkerBrushSize(walkerId, value);
+        case WALKER_SETTING.DIG_WIDTH:
+          walker.brushWidth = normaliseDigExtent(value);
+          return;
+        case WALKER_SETTING.DIG_DEPTH:
+          walker.brushHeight = normaliseDigExtent(value);
+          return;
+        case WALKER_SETTING.CELL_VALUE:
+          return this._setWalkerCarveValue(walkerId, value);
+      }
     }
 
     // Remove Walker. Cells it already carved are left alone.
@@ -1573,30 +1758,39 @@ export default function (parentClass) {
       this._walkers.delete(String(walkerId));
     }
 
-    // Run All Walkers. Array.from() because a trigger handler could register
-    // or remove a walker while we are iterating.
-    _runAllWalkers() {
-      if (this._walkers.size === 0) {
+    // Blank matches every walker, otherwise a tag or an ID.
+    _walkersMatching(which) {
+      const all = Array.from(this._walkers.values());
+      if (which === "") return all;
+      return all.filter((w) => w.tag === which || w.id === which);
+    }
+
+    // Run Walkers. The filter was added in 1.3: older projects and scripts
+    // leave it out, which runs every walker as it always did. Works on a copy of
+    // the list, because an event could add or remove a walker meanwhile.
+    _runAllWalkers(which = "") {
+      const filter = String(which);
+      const walkers = this._walkersMatching(filter);
+      if (walkers.length === 0) {
         this._warn(
-          "Run All Walkers: no walkers are registered - add one with Add Walker first"
+          "Run walkers: there is no walker" +
+            (filter === "" ? "." : ' with the tag or ID "' + filter + '".'),
+          "Walkers:",
+          this._walkerNames()
         );
-      } else {
-        let unfinished = 0;
-        for (const walker of this._walkers.values()) {
-          if (!walker.finished) unfinished++;
-        }
-        if (unfinished === 0) {
-          this._warn(
-            "Run All Walkers: every walker has already finished - walkers keep their progress, so re-add them or give them more steps with Set Walker Steps to generate again"
-          );
-        }
+      } else if (walkers.every((walker) => walker.finished)) {
+        this._warn(
+          "Run walkers: these walkers have already finished. Use Create grid and Add walker to make a new map, or give them more steps with Set walker setting"
+        );
       }
-      for (const walker of Array.from(this._walkers.values())) {
-        this._runWalkerToEnd(walker);
-      }
+      for (const walker of walkers) this._runWalkerToEnd(walker);
+      this._generationComplete(filter);
+    }
+
+    _generationComplete(filter) {
       this._ctxWalker = null;
-      this._ctxTag = "";
-      this._trigger("OnGenerationComplete");
+      this._ctxTag = filter;
+      this._fire("OnGenerationComplete", { ...NOTHING_CURRENT, tag: filter });
     }
 
     // Run Walkers By Tag. An empty tag runs only the untagged walkers.
@@ -1617,36 +1811,59 @@ export default function (parentClass) {
       // Set before the trigger so WalkerTag reads the batch tag inside it.
       this._ctxWalker = null;
       this._ctxTag = batchTag;
-      this._trigger("OnWalkersByTagComplete");
+      this._fire("OnWalkersByTagComplete", {
+        ...NOTHING_CURRENT,
+        tag: batchTag,
+      });
     }
 
     // Run Walker. Does not fire On Generation Complete.
     _runWalker(walkerId) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Run Walker: no walker registered with id", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Run walker", walkerId);
+      if (!walker) return;
       this._runWalkerToEnd(walker);
     }
 
-    // Step Walker - the animated-generation path.
+    // Step Walkers - watch the map being made. An ID steps that one walker, as
+    // it always did. A tag, or blank for all, steps a group together and fires
+    // On Generation Complete when the last one of the group finishes. A single
+    // ID does not fire it, because older projects do not expect it.
     _stepWalker(walkerId, steps) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Step Walker: no walker registered with id", walkerId);
+      const count = Math.floor(Number(steps));
+      const valid = Number.isFinite(count) && count > 0;
+      const filter = String(walkerId);
+
+      const single = this._walkers.get(filter);
+      if (single) {
+        if (valid) this._stepOneWalker(single, count);
         return;
       }
 
-      const count = Math.floor(Number(steps));
-      if (!Number.isFinite(count) || count <= 0) return;
+      const group = this._walkersMatching(filter);
+      if (group.length === 0) {
+        this._warn(
+          'Step walkers: there is no walker with the tag or ID "' + filter + '".',
+          "Walkers:",
+          this._walkerNames()
+        );
+        return;
+      }
+      if (!valid || group.every((walker) => walker.finished)) return;
+      for (const walker of group) {
+        if (!walker.finished) this._stepOneWalker(walker, count);
+      }
+      if (group.every((walker) => walker.finished)) {
+        this._generationComplete(filter);
+      }
+    }
 
+    _stepOneWalker(walker, count) {
       this._beginWalker(walker);
       for (let i = 0; i < count; i++) {
         if (!this._advanceWalker(walker)) break;
         this._ctxWalker = walker;
         this._ctxTag = walker.tag;
-        this._trigger("OnWalkerStepped");
+        this._fire("OnWalkerStepped", this._walkerCur(walker));
       }
     }
 
@@ -1658,15 +1875,14 @@ export default function (parentClass) {
     // Filter for On Walker Stepped and On Walker Finished. Empty matches all.
     _walkerFilterMatches(walkerId) {
       const filter = String(walkerId);
-      if (filter === "") return true;
-      return !!this._ctxWalker && this._ctxWalker.id === filter;
+      return filter === "" || this._cur.walkerId === filter;
     }
 
-    // Filter for On Walkers By Tag Complete. Empty matches any batch.
-    _batchFilterMatches(tag) {
+    // Filter for On Generation Complete and On Walkers By Tag Complete. Empty
+    // matches any run. Scripts written before 1.3 pass nothing at all.
+    _batchFilterMatches(tag = "") {
       const filter = String(tag);
-      if (filter === "") return true;
-      return this._ctxTag === filter;
+      return filter === "" || this._cur.tag === filter;
     }
 
     // Walker and carve context expressions. All read as 0 or "" outside their
@@ -1714,11 +1930,8 @@ export default function (parentClass) {
     // Drop Marks Along Walk: a candidate every N steps of a recorded walker
     // path, kept with the given chance, rejected if it crowds a same-tag mark.
     _dropMarksAlongWalk(walkerId, tag, everySteps, chance, minSpacing) {
-      const walker = this._walkers.get(String(walkerId));
-      if (!walker) {
-        this._warn("Drop Marks Along Walk: no walker", walkerId);
-        return;
-      }
+      const walker = this._findWalker("Place marks along path", walkerId);
+      if (!walker) return;
 
       const markTag = String(tag);
       const stride = Math.max(1, Math.floor(Number(everySteps)) || 1);
@@ -1756,7 +1969,7 @@ export default function (parentClass) {
       const value = Math.floor(Number(cellValue)) | 0;
       const cells = this._cellsWithValue(value);
       if (!cells || cells.length === 0) {
-        this._warn("Scatter Marks found no cells holding", value);
+        this._warn("Scatter marks: no cell has the value", value);
         return;
       }
 
@@ -1791,14 +2004,63 @@ export default function (parentClass) {
 
       if (placed < wanted) {
         this._warn(
-          "Scatter Marks placed only",
+          "Scatter marks: placed only",
           placed,
           "of",
           wanted,
           markTag,
-          "marks - not enough eligible cells for the spacing"
+          "marks, because there is no more room. Try a smaller spacing or Anywhere"
         );
       }
+    }
+
+    // Create Objects At Marks. One object on the centre of each mark's cell.
+    // CurTag and CurX are set meanwhile, for the object's On created event.
+    _createObjectsAtMarks(tag, objectClass, layer) {
+      if (typeof objectClass?.createInstance !== "function") {
+        this._warn("Create objects at marks: this object cannot be created");
+        return;
+      }
+      const marks = (this._markListFor(tag) || []).slice();
+      if (marks.length === 0) {
+        this._warn(
+          'Create objects at marks: there are no marks with the tag "' + tag + '".',
+          "Use Scatter marks or Place marks along path first"
+        );
+        return;
+      }
+      const layerName = layer && typeof layer === "object" ? layer.name : layer;
+      const outer = this._cur;
+      try {
+        for (const mark of marks) {
+          this._cur = this._markCur(mark);
+          objectClass.createInstance(
+            layerName,
+            this._cellToLayoutX(mark.x),
+            this._cellToLayoutY(mark.y),
+            true // with its hierarchy, as System Create object can do
+          );
+        }
+      } finally {
+        this._cur = outer;
+      }
+    }
+
+    // For Each Mark. A copy, because Clear Marks inside the loop empties the
+    // original list.
+    _forEachMark(tag) {
+      const marks = (this._markListFor(tag) || []).slice();
+      return this._loopOver(marks, (mark) => this._markCur(mark));
+    }
+
+    _markCur(mark) {
+      return {
+        x: mark.x,
+        y: mark.y,
+        value: this._cellAt(mark.x, mark.y),
+        tag: mark.tag,
+        walkerId: "",
+      };
     }
 
     // Clear Marks. An empty tag clears everything.
@@ -1836,8 +2098,7 @@ export default function (parentClass) {
     // Filter for On Mark Placed. Empty matches all tags.
     _markFilterMatches(tag) {
       const filter = String(tag);
-      if (filter === "") return true;
-      return this._ctxMarkTag === filter;
+      return filter === "" || this._cur.tag === filter;
     }
 
     // Shared by the two mark index expressions: an empty tag means every

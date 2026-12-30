@@ -1,9 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "number",
-  description:
-    "X of the index-th cell holding the value, 0-based in a stable left-to-right, top-to-bottom order. Returns -1 when out of range.",
+  description: "Old version. Use For each cell and CurX instead.",
   params: [
     { id: "value", name: "Value", desc: "The value to look up.", type: "number" },
     { id: "index", name: "Index", desc: "0-based index.", type: "number" },

@@ -15,7 +15,7 @@ export const author = "SalmanShh";
 export const website = "https://www.construct.net";
 export const documentation = "https://www.construct.net";
 export const description =
-  "Seeded drunkard's-walk generation engine. Carves organic maps with configurable walkers and scatters tagged marks - logic only, you draw the result.";
+  "Makes random caves, corridors, rivers and islands for you, and picks good places for coins, enemies and exits. Draw the map with a Tilemap or any object. The same seed always makes the same map.";
 export const category = ADDON_CATEGORY.OTHER;
 
 export const hasDomside = false;
@@ -36,10 +36,10 @@ export const files = {
 // categories that are not filled will use the folder name
 export const aceCategories = {
   Grid: "Grid",
-  Randomness: "Randomness",
   Walkers: "Walkers",
   Marks: "Marks",
-  Post_Processing: "Post-Processing",
+  Current: "Current cell",
+  Randomness: "Seed",
 };
 
 export const info = {
@@ -86,8 +86,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.INTEGER,
     id: "gridWidth",
-    name: "Grid Width",
-    desc: "Grid width in cells. The grid is built at this size automatically when the layout starts - Create Grid is only needed for a different size.",
+    name: "Grid width",
+    desc: "How many cells wide the map is. The grid is made for you when the layout starts.",
     options: {
       initialValue: 64,
       minValue: 1,
@@ -96,8 +96,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.INTEGER,
     id: "gridHeight",
-    name: "Grid Height",
-    desc: "Grid height in cells. The grid is built at this size automatically when the layout starts - Create Grid is only needed for a different size.",
+    name: "Grid height",
+    desc: "How many cells high the map is. The grid is made for you when the layout starts.",
     options: {
       initialValue: 64,
       minValue: 1,
@@ -106,8 +106,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.INTEGER,
     id: "maxGridSize",
-    name: "Max Grid Size",
-    desc: "Hard cap on both axes. Create Grid clamps to this and warns in debug mode - a safety net against runaway expressions.",
+    name: "Max grid size",
+    desc: "The biggest width or height allowed, to protect your game from a mistake in an expression.",
     options: {
       initialValue: 2048,
       minValue: 1,
@@ -116,8 +116,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.INTEGER,
     id: "cellSize",
-    name: "Cell Size",
-    desc: "Pixel size of one cell, used by the cell to layout coordinate expressions.",
+    name: "Cell size",
+    desc: "The size of one cell in pixels. Use the tile size of your Tilemap.",
     options: {
       initialValue: 32,
       minValue: 1,
@@ -126,8 +126,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.FLOAT,
     id: "originX",
-    name: "Origin X",
-    desc: "Layout X of the grid's top-left corner, for the coordinate expressions.",
+    name: "Grid X",
+    desc: "X position in the layout of the left side of the grid.",
     options: {
       initialValue: 0,
     },
@@ -135,8 +135,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.FLOAT,
     id: "originY",
-    name: "Origin Y",
-    desc: "Layout Y of the grid's top-left corner, for the coordinate expressions.",
+    name: "Grid Y",
+    desc: "Y position in the layout of the top of the grid.",
     options: {
       initialValue: 0,
     },
@@ -144,8 +144,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.INTEGER,
     id: "emptyValue",
-    name: "Empty Value",
-    desc: "The value the grid is filled with on creation and by Clear Grid.",
+    name: "Empty value",
+    desc: "The value of every cell in a new grid, before walkers change it.",
     options: {
       initialValue: 0,
     },
@@ -154,7 +154,7 @@ export const properties = [
     type: PROPERTY_TYPE.TEXT,
     id: "seed",
     name: "Seed",
-    desc: "Initial seed. Leave empty to derive one from the current time (non-deterministic until Set Seed is called).",
+    desc: "The same seed always makes the same map. Leave blank for a different map every time.",
     options: {
       initialValue: "",
     },
@@ -162,12 +162,12 @@ export const properties = [
   {
     type: PROPERTY_TYPE.COMBO,
     id: "randomSource",
-    name: "Random Source",
-    desc: "Where random values come from: the built-in seeded PRNG, or the queue filled by Inject Random.",
+    name: "Random source (old)",
+    desc: "Leave this on Built-in. Injected is only for projects made with version 1.2 or older.",
     options: {
       initialValue: "internal_seeded",
       items: [
-        { internal_seeded: "Internal seeded" },
+        { internal_seeded: "Built-in" },
         { injected: "Injected" },
       ],
     },
@@ -175,8 +175,8 @@ export const properties = [
   {
     type: PROPERTY_TYPE.CHECK,
     id: "debugMode",
-    name: "Debug Mode",
-    desc: "Log walker lifecycles, re-rolled boundary steps, clamped grid sizes, injected-queue underruns and warnings about common mistakes (running with no walkers, walkers starting outside the grid) to the browser console.",
+    name: "Debug mode",
+    desc: "Write what the walkers do to the browser console. Mistakes are always shown there in a preview, also without this.",
     options: {
       initialValue: false,
     },

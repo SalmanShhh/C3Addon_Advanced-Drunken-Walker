@@ -3,7 +3,7 @@ export const config = {
   isDeprecated: false,
   returnType: "number",
   description:
-    "Current heading of the triggering walker in degrees, 0 = right and 90 = down. Reads 0 outside walker triggers.",
+    "The direction of the walker in degrees in On walker finished, On walker stepped and On cell changed.",
   params: [],
 };
 

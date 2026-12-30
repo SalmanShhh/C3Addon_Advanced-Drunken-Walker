@@ -3,28 +3,28 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Draw cells to tilemap",
-  displayText: "{my} draw cells valued [i]{0}[/i] to [b]{1}[/b] as tile [i]{2}[/i]",
+  displayText: "Draw cells with value {0} on {1} as tile {2}",
   description:
-    "Set one tile in the tilemap for every cell holding the value, without writing the loop yourself. Cells map straight onto tile coordinates, so cell (4, 2) sets tile (4, 2). Call it once per value to paint layered terrain, and pass tile -1 to erase instead.",
+    "Set a tile on a Tilemap for every cell that has a value. Use it once for each value, such as floor, wall and water.",
   params: [
     {
       id: "value",
       name: "Value",
-      desc: "Cells holding this value are drawn.",
+      desc: "Cells with this value are drawn.",
       type: "number",
       initialValue: "1",
     },
     {
       id: "tilemap",
       name: "Tilemap",
-      desc: "The Tilemap object to set tiles in.",
+      desc: "The Tilemap to draw on.",
       type: "object",
       allowedPluginIds: ["Tilemap"],
     },
     {
       id: "tile",
       name: "Tile",
-      desc: "Tile index to set, as shown in the Tilemap bar. -1 erases.",
+      desc: "The tile number, as shown in the Tilemap Bar. -1 erases the tile.",
       type: "number",
       initialValue: "0",
     },

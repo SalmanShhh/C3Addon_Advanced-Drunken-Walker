@@ -3,16 +3,17 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Clear marks",
-  displayText: "{my} clear marks tagged [i]{0}[/i]",
+  displayText: "Clear {0} marks",
   description:
-    "Remove all marks with the tag. An empty string removes every mark.",
+    "Remove marks. Objects you created there are not destroyed.",
   params: [
     {
       id: "tag",
       name: "Tag",
-      desc: "Tag to clear, or empty to clear every mark.",
+      desc: "Which marks to remove. Leave blank for all marks.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
+      autocompleteId: "mark-tag",
     },
   ],
 };

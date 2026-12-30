@@ -1,29 +1,29 @@
 export const config = {
   highlight: false,
   isDeprecated: false,
-  listName: "Is cell value",
-  displayText: "Cell ([i]{0}[/i], [i]{1}[/i]) is [i]{2}[/i]",
+  listName: "Cell has value",
+  displayText: "Cell ({0}, {1}) has value {2}",
   description:
-    "True if the cell holds exactly the given value. Out-of-bounds cells match nothing.",
+    "True if the cell has this value. Always false outside the grid.",
   params: [
     {
       id: "x",
       name: "X",
-      desc: "Cell X, 0 at the left edge.",
+      desc: "The column of the cell. 0 is the left side of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "y",
       name: "Y",
-      desc: "Cell Y, 0 at the top edge.",
+      desc: "The row of the cell. 0 is the top of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "value",
       name: "Value",
-      desc: "The value to compare against.",
+      desc: "The value to look for.",
       type: "number",
       initialValue: "1",
     },

@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Inject random",
-  displayText: "{my} inject random value [i]{0}[/i]",
-  description:
-    "Queue one 0-1 value for injected mode, for example AdvancedRandom.Random. A queue underrun during generation falls back to the internal PRNG and warns in debug mode.",
+  displayText: "Inject random value {0}",
+  description: "Old version. Use Set seed instead.",
   params: [
     {
       id: "value",

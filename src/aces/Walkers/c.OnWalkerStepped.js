@@ -3,16 +3,17 @@ export const config = {
   isDeprecated: false,
   isTrigger: true,
   listName: "On walker stepped",
-  displayText: "On walker [b]{0}[/b] stepped",
+  displayText: "On walker {0} stepped",
   description:
-    "Fires after each step of Step Walker only, batch runs skip it for speed. WalkerX, WalkerY, WalkerAngle and WalkerStepsLeft are valid inside. An empty filter matches all walkers.",
+    "Triggers after each step made with Step walkers. Run walkers does not trigger this.",
   params: [
     {
       id: "walkerId",
-      name: "ID",
-      desc: "Walker ID to match, or empty for any walker.",
+      name: "Walker ID",
+      desc: "The walker to wait for. Leave blank for any.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
+      autocompleteId: "walker-id",
     },
   ],
 };

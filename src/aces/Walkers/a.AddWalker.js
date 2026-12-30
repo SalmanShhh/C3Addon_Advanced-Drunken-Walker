@@ -1,66 +1,67 @@
 export const config = {
-  highlight: true,
+  highlight: false,
   isDeprecated: false,
   isAsync: false,
-  listName: "Add walker",
-  displayText:
-    "{my} add walker [b]{0}[/b] at ([i]{1}[/i], [i]{2}[/i]), [i]{3}[/i] steps, [i]{4}[/i] directions, max turn [i]{5}[/i], tag [i]{6}[/i], carving [i]{7}[/i]",
+  listName: "Add custom walker",
+  displayText: "Add custom walker {0} at ({1}, {2}): {3} steps, {4} directions, max turn {5}, tag {6}, cell value {7}",
   description:
-    "Register a walker with the given core settings, including the value it carves. Remaining fields use the Walker Definition defaults. Walkers run in registration order.",
+    "Add a walker with your own settings instead of a ready-made shape. Nothing happens until you use Run walkers.",
   params: [
     {
       id: "walkerId",
-      name: "ID",
-      desc: "Unique ID for this walker. Re-using an ID replaces that walker in place.",
+      name: "Walker ID",
+      desc: "A name for this walker. Using the same ID again replaces the old walker.",
       type: "string",
-      initialValue: '"main"',
+      initialValue: "\"main\"",
+      autocompleteId: "walker-id",
     },
     {
       id: "startX",
       name: "Start X",
-      desc: "Starting cell X, 0 at the left edge.",
+      desc: "The column to start from. The default is the middle of the grid.",
       type: "number",
-      initialValue: "0",
+      initialValue: "Self.GridWidth / 2",
     },
     {
       id: "startY",
       name: "Start Y",
-      desc: "Starting cell Y, 0 at the top edge.",
+      desc: "The row to start from. The default is the middle of the grid.",
       type: "number",
-      initialValue: "0",
+      initialValue: "Self.GridHeight / 2",
     },
     {
       id: "steps",
       name: "Steps",
-      desc: "Total step budget.",
+      desc: "How far it walks. More steps make a bigger area.",
       type: "number",
       initialValue: "400",
     },
     {
       id: "directions",
       name: "Directions",
-      desc: "Allowed headings, 1 to 8, evenly spaced from the start angle. 4 gives cardinal corridors, 8 allows diagonals, 1 walks a straight line.",
+      desc: "How many directions it can go, 1 to 8. 4 is up, down, left and right. 8 adds diagonals.",
       type: "number",
       initialValue: "8",
     },
     {
       id: "maxTurn",
-      name: "Max Turn",
-      desc: "Largest heading change per step in degrees, 0 to 180. Low values wind smoothly, 180 gives classic jittery caves.",
+      name: "Max turn",
+      desc: "The biggest turn in one step, in degrees. 45 makes smooth curves, 180 can go anywhere.",
       type: "number",
       initialValue: "180",
     },
     {
       id: "tag",
       name: "Tag",
-      desc: "Groups walkers for Run Walkers By Tag. Empty for untagged.",
+      desc: "Optional. Walkers with the same tag can be run together.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
+      autocompleteId: "walker-tag",
     },
     {
       id: "carveValue",
-      name: "Carve Value",
-      desc: "The integer this walker writes into every cell it visits. Give each walker its own value to layer floors, water, ore and decoration in one grid, then read them back per value.",
+      name: "Cell value",
+      desc: "The value given to every cell it visits. Use different values for floor, water and so on.",
       type: "number",
       initialValue: "1",
     },
@@ -69,24 +70,6 @@ export const config = {
 
 export const expose = true;
 
-export default function (
-  walkerId,
-  startX,
-  startY,
-  steps,
-  directions,
-  maxTurn,
-  tag,
-  carveValue
-) {
-  this._addWalker(
-    walkerId,
-    startX,
-    startY,
-    steps,
-    directions,
-    maxTurn,
-    tag,
-    carveValue
-  );
+export default function (walkerId, startX, startY, steps, directions, maxTurn, tag, carveValue) {
+  this._addWalker(walkerId, startX, startY, steps, directions, maxTurn, tag, carveValue);
 }

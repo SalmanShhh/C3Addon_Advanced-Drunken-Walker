@@ -3,28 +3,28 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Set cell",
-  displayText: "{my} set cell ([i]{0}[/i], [i]{1}[/i]) to [i]{2}[/i]",
+  displayText: "Set cell ({0}, {1}) to {2}",
   description:
-    "Write one cell directly, useful for pre-placing anchors before walkers run. Does not fire On Cell Carved.",
+    "Set the value of one cell.",
   params: [
     {
       id: "x",
       name: "X",
-      desc: "Cell X, 0 at the left edge.",
+      desc: "The column of the cell. 0 is the left side of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "y",
       name: "Y",
-      desc: "Cell Y, 0 at the top edge.",
+      desc: "The row of the cell. 0 is the top of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "value",
       name: "Value",
-      desc: "The value to write.",
+      desc: "The new value of the cell.",
       type: "number",
       initialValue: "1",
     },

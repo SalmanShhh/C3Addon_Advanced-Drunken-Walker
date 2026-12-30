@@ -1,8 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "number",
-  description: "Value just written into the cell, inside On Cell Carved.",
+  description: "Old version. Use CurValue instead.",
   params: [],
 };
 

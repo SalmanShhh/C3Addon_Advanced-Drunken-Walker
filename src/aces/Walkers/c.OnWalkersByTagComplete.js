@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isTrigger: true,
   listName: "On walkers by tag complete",
-  displayText: "On walkers tagged [i]{0}[/i] complete",
-  description:
-    "Fires after a Run Walkers By Tag call finishes its whole batch. The batch tag is readable via WalkerTag inside. An empty filter matches any batch.",
+  displayText: "On walkers tagged {0} complete",
+  description: "Old version. Use On generation complete with the tag instead.",
   params: [
     {
       id: "tag",

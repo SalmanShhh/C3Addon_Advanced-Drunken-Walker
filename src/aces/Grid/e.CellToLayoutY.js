@@ -2,8 +2,16 @@ export const config = {
   highlight: false,
   isDeprecated: false,
   returnType: "number",
-  description: "Layout Y of the cell's centre, from Origin Y and Cell Size.",
-  params: [{ id: "y", name: "Y", desc: "Cell Y, 0 at the top edge.", type: "number" }],
+  description:
+    "Y position in the layout of the middle of a cell.",
+  params: [
+    {
+      id: "y",
+      name: "Y",
+      desc: "The row of the cell. 0 is the top.",
+      type: "number",
+    },
+  ],
 };
 
 export const expose = true;

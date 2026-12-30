@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set walker carve value",
-  displayText: "{my} set walker [b]{0}[/b] carve value to [i]{1}[/i]",
-  description:
-    "Change the integer a walker writes into the cells it visits. It applies from the walker's next step, so cells it has already carved keep their old value. Set it before running the walker to pick that walker's terrain, or change it mid-run from On Walker Stepped to lay down two values along one path.",
+  displayText: "Set walker {0} carve value to {1}",
+  description: "Old version. Use Set walker setting instead.",
   params: [
     {
       id: "walkerId",

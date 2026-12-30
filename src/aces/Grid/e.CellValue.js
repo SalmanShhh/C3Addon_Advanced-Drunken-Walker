@@ -3,10 +3,20 @@ export const config = {
   isDeprecated: false,
   returnType: "number",
   description:
-    "Value at the cell. Returns the Empty Value for out-of-bounds queries.",
+    "The value of a cell. Outside the grid this is the Empty value property.",
   params: [
-    { id: "x", name: "X", desc: "Cell X, 0 at the left edge.", type: "number" },
-    { id: "y", name: "Y", desc: "Cell Y, 0 at the top edge.", type: "number" },
+    {
+      id: "x",
+      name: "X",
+      desc: "The column of the cell. 0 is the left side.",
+      type: "number",
+    },
+    {
+      id: "y",
+      name: "Y",
+      desc: "The row of the cell. 0 is the top.",
+      type: "number",
+    },
   ],
 };
 

@@ -2,7 +2,8 @@ export const config = {
   highlight: false,
   isDeprecated: false,
   returnType: "string",
-  description: "The seed the PRNG was last set with.",
+  description:
+    "The seed of this map. Show or save it to make the same map again.",
   params: [],
 };
 

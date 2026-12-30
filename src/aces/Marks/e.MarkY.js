@@ -1,8 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "number",
-  description: "Y of the mark just placed, inside On Mark Placed.",
+  description: "Old version. Use CurY instead.",
   params: [],
 };
 

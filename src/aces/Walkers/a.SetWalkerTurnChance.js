@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set walker turn chance",
-  displayText: "{my} set walker [b]{0}[/b] turn chance to [i]{1}[/i]",
-  description:
-    "Set the probability per step, 0 to 1, that a walker considers turning at all. Low values give long straight runs between turns; 1 lets it reconsider its heading every step.",
+  displayText: "Set walker {0} turn chance to {1}",
+  description: "Old version. Use Set walker setting instead.",
   params: [
     {
       id: "walkerId",

@@ -3,14 +3,24 @@ export const config = {
   isDeprecated: false,
   returnType: "number",
   description:
-    "How many of the 8 neighbours hold the given value, handy for autotiling and custom placement rules. Off-grid neighbours never match.",
+    "How many of the 8 cells around a cell have a value.",
   params: [
-    { id: "x", name: "X", desc: "Cell X, 0 at the left edge.", type: "number" },
-    { id: "y", name: "Y", desc: "Cell Y, 0 at the top edge.", type: "number" },
+    {
+      id: "x",
+      name: "X",
+      desc: "The column of the cell. 0 is the left side.",
+      type: "number",
+    },
+    {
+      id: "y",
+      name: "Y",
+      desc: "The row of the cell. 0 is the top.",
+      type: "number",
+    },
     {
       id: "value",
       name: "Value",
-      desc: "The value to look for.",
+      desc: "The value to count.",
       type: "number",
     },
   ],

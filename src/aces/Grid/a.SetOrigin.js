@@ -2,30 +2,29 @@ export const config = {
   highlight: false,
   isDeprecated: false,
   isAsync: false,
-  listName: "Set origin",
-  displayText:
-    "{my} set grid origin to ([i]{0}[/i], [i]{1}[/i]) with cell size [i]{2}[/i]",
+  listName: "Set grid position",
+  displayText: "Set grid position to ({0}, {1}), cell size {2}",
   description:
-    "Reposition the grid in layout space for the coordinate expressions. Pass 0 for the cell size to keep the current value.",
+    "Move the grid to another place in the layout. Create grid from tilemap does this for you.",
   params: [
     {
       id: "x",
       name: "X",
-      desc: "Layout X of the grid's top-left corner.",
+      desc: "X position in the layout of the left side of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "y",
       name: "Y",
-      desc: "Layout Y of the grid's top-left corner.",
+      desc: "Y position in the layout of the top of the grid.",
       type: "number",
       initialValue: "0",
     },
     {
       id: "cellSize",
-      name: "Cell Size",
-      desc: "Pixel size of one cell, or 0 to keep the current value.",
+      name: "Cell size",
+      desc: "The size of a cell in pixels. 0 keeps the current size.",
       type: "number",
       initialValue: "0",
     },

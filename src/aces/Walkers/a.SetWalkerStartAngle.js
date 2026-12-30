@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set walker start angle",
-  displayText: "{my} set walker [b]{0}[/b] start angle to [i]{1}[/i]",
-  description:
-    "Set the angle a walker's direction set is anchored at, in degrees: 0 is right and 90 is down, matching Construct's angle system. The walker's evenly spaced headings rotate with it, and so do its direction weights, since weight entry 0 always weighs the start angle. A walker that has not started faces the new start angle; one mid-walk snaps to the nearest of its new headings.",
+  displayText: "Set walker {0} start angle to {1}",
+  description: "Old version. Use Set walker setting instead.",
   params: [
     {
       id: "walkerId",

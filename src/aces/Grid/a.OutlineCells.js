@@ -3,21 +3,21 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Outline cells",
-  displayText: "{my} outline cells valued [i]{0}[/i] with [i]{1}[/i]",
+  displayText: "Outline cells with value {0} with value {1}",
   description:
-    "Write the outline value into every Empty Value cell adjacent 8-way to a cell holding the value - the classic put walls around the floor pass. Fires On Cell Carved for each written cell.",
+    "Set the empty cells around an area to another value. Good for putting walls around a floor.",
   params: [
     {
       id: "value",
       name: "Value",
-      desc: "The value to outline, for example your floor value.",
+      desc: "The area to outline, such as your floor.",
       type: "number",
       initialValue: "1",
     },
     {
       id: "outlineValue",
-      name: "Outline Value",
-      desc: "The value written into the surrounding empty cells.",
+      name: "Outline value",
+      desc: "The value for the cells around it, such as your wall.",
       type: "number",
       initialValue: "2",
     },

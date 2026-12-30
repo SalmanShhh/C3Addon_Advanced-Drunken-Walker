@@ -1,9 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "number",
-  description:
-    "Current X of the triggering walker. Reads 0 outside walker triggers.",
+  description: "Old version. Use CurX instead.",
   params: [],
 };
 

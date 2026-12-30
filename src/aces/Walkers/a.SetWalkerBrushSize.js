@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set walker brush size",
-  displayText: "{my} set walker [b]{0}[/b] brush size to [i]{1}[/i]",
-  description:
-    "Set the square brush a walker stamps each step: 1 carves a single cell, 3 a 3x3 block. The square brush never rotates; for a corridor that turns with the walker use Set Walker Dig Size instead, which overrides this while set.",
+  displayText: "Set walker {0} brush size to {1}",
+  description: "Old version. Use Set walker setting instead.",
   params: [
     {
       id: "walkerId",

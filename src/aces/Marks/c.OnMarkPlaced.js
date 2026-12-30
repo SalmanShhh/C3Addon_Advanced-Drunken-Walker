@@ -1,18 +1,19 @@
 export const config = {
-  highlight: true,
+  highlight: false,
   isDeprecated: false,
   isTrigger: true,
   listName: "On mark placed",
-  displayText: "On [i]{0}[/i] mark placed",
+  displayText: "On {0} mark placed",
   description:
-    "Fires once per mark from Drop Marks Along Walk and Scatter Marks. Use MarkX, MarkY and MarkTag inside. An empty filter matches all tags.",
+    "Triggers for each mark placed by Scatter marks and Place marks along path.",
   params: [
     {
       id: "tag",
       name: "Tag",
-      desc: "Mark tag to match, or empty for any tag.",
+      desc: "The tag to wait for. Leave blank for any.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
+      autocompleteId: "mark-tag",
     },
   ],
 };

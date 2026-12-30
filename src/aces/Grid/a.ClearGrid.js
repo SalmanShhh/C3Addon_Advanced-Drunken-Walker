@@ -2,15 +2,15 @@ export const config = {
   highlight: false,
   isDeprecated: false,
   isAsync: false,
-  listName: "Clear grid",
-  displayText: "{my} clear grid to [i]{0}[/i]",
+  listName: "Fill grid",
+  displayText: "Fill grid with {0}",
   description:
-    "Fill every cell with the given value without touching walkers, marks or the random stream. Does not fire On Cell Carved.",
+    "Set every cell to one value. Use 0 to empty the grid. Walkers and marks are not removed.",
   params: [
     {
       id: "value",
       name: "Value",
-      desc: "The value written into every cell.",
+      desc: "The value for every cell.",
       type: "number",
       initialValue: "0",
     },

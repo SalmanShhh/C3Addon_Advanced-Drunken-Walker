@@ -3,16 +3,16 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Set seed",
-  displayText: "{my} set seed to [i]{0}[/i]",
+  displayText: "Set seed to {0}",
   description:
-    "Reset the internal PRNG with this seed. Call it before generation: the same seed with the same action order reproduces identical output. Pass AdvancedRandom.Seed here to share one master seed with the Advanced Random plugin.",
+    "The same seed always makes the same map. Use it before Run walkers, for example for a daily level.",
   params: [
     {
       id: "seed",
       name: "Seed",
-      desc: "Seed string. Empty derives one from the current time.",
+      desc: "Any text or number as text. Leave blank for a new random map.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
     },
   ],
 };

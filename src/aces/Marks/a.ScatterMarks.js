@@ -3,46 +3,50 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Scatter marks",
-  displayText:
-    "{my} scatter [i]{1}[/i] [i]{0}[/i] marks on cells valued [i]{2}[/i], placement [i]{3}[/i], min spacing [i]{4}[/i]",
+  displayText: "Scatter {1} {0} marks on cells with value {2}, {3}, spacing {4}",
   description:
-    "Deterministically scatter up to count tagged marks onto cells holding the value. Interior requires all 8 neighbours to match (open areas), edge requires at least one that does not (against walls). Fires On Mark Placed per mark.",
+    "Pick random cells and remember them with a tag, such as \"coin\". Then use Create objects at marks.",
   params: [
     {
       id: "tag",
       name: "Tag",
-      desc: "Tag given to every mark placed by this pass.",
+      desc: "A name for these marks.",
       type: "string",
-      initialValue: '"enemy"',
+      initialValue: "\"coin\"",
+      autocompleteId: "mark-tag",
     },
     {
       id: "count",
       name: "Count",
-      desc: "How many marks to place at most.",
+      desc: "How many marks to place. There can be fewer if there is no room.",
       type: "number",
       initialValue: "10",
     },
     {
       id: "cellValue",
-      name: "Cell Value",
-      desc: "Only cells holding this value are eligible.",
+      name: "Cell value",
+      desc: "Only use cells with this value, such as your floor.",
       type: "number",
       initialValue: "1",
     },
     {
       id: "placement",
       name: "Placement",
-      desc: "Which eligible cells to use.",
+      desc: "Which of these cells to use.",
       type: "combo",
       initialValue: "any",
       // Item order defines the numeric value the runtime receives - it must
-      // match PLACEMENT in src/runtime/constants.js.
-      items: [{ any: "Any" }, { interior: "Interior" }, { edge: "Edge" }],
+      // match PLACEMENT in src/runtime/instance.js.
+      items: [
+        { any: "anywhere" },
+        { interior: "in open areas" },
+        { edge: "next to walls" },
+      ],
     },
     {
       id: "minSpacing",
-      name: "Min Spacing",
-      desc: "Minimum distance in cells between two marks of this tag. 0 still prevents two marks stacking on one cell.",
+      name: "Spacing",
+      desc: "Smallest distance between two marks with this tag, in cells. 0 allows them side by side.",
       type: "number",
       initialValue: "0",
     },

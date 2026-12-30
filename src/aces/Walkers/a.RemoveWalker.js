@@ -3,16 +3,17 @@ export const config = {
   isDeprecated: false,
   isAsync: false,
   listName: "Remove walker",
-  displayText: "{my} remove walker [b]{0}[/b]",
+  displayText: "Remove walker {0}",
   description:
-    "Unregister the walker. Cells it already carved are unaffected.",
+    "Remove a walker. The cells it has already dug stay.",
   params: [
     {
       id: "walkerId",
-      name: "ID",
-      desc: "ID of the walker to remove.",
+      name: "Walker ID",
+      desc: "The walker to remove.",
       type: "string",
-      initialValue: '"main"',
+      initialValue: "\"main\"",
+      autocompleteId: "walker-id",
     },
   ],
 };

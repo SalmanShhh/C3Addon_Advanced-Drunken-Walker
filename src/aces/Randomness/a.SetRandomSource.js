@@ -1,11 +1,10 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   isAsync: false,
   listName: "Set random source",
-  displayText: "{my} set random source to [i]{0}[/i]",
-  description:
-    "Switch where random values come from. In injected mode generation consumes the queue filled by Inject Random, which routes every decision through another plugin's stream.",
+  displayText: "Set random source to {0}",
+  description: "Old version. Use Set seed instead.",
   params: [
     {
       id: "source",

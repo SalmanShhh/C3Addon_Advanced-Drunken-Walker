@@ -1,9 +1,8 @@
 export const config = {
   highlight: false,
-  isDeprecated: false,
+  isDeprecated: true,
   returnType: "number",
-  description:
-    "Cell Y containing the layout Y coordinate. May fall outside the grid.",
+  description: "Old version. Use LayoutToCellY instead.",
   params: [{ id: "y", name: "Y", desc: "Layout Y coordinate.", type: "number" }],
 };
 

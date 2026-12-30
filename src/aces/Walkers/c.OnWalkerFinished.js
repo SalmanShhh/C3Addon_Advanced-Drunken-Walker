@@ -1,18 +1,19 @@
 export const config = {
-  highlight: true,
+  highlight: false,
   isDeprecated: false,
   isTrigger: true,
   listName: "On walker finished",
-  displayText: "On walker [b]{0}[/b] finished",
+  displayText: "On walker {0} finished",
   description:
-    "Fires when a walker exhausts its step budget or runs out of legal moves. WalkerX and WalkerY give its final cell, useful for chaining the next walker onto this one's endpoint. An empty filter matches all walkers.",
+    "Triggers when one walker has no steps left. CurX and CurY are where it ended, a good place for an exit.",
   params: [
     {
       id: "walkerId",
-      name: "ID",
-      desc: "Walker ID to match, or empty for any walker.",
+      name: "Walker ID",
+      desc: "The walker to wait for. Leave blank for any.",
       type: "string",
-      initialValue: '""',
+      initialValue: "\"\"",
+      autocompleteId: "walker-id",
     },
   ],
 };

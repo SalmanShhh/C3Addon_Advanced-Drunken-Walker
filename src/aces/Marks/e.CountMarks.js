@@ -3,12 +3,12 @@ export const config = {
   isDeprecated: false,
   returnType: "number",
   description:
-    "Marks with the tag. An empty tag counts every mark. Pairs with GetMarkXByIndex and GetMarkYByIndex to iterate results.",
+    "How many marks there are with a tag. \"\" counts all marks.",
   params: [
     {
       id: "tag",
       name: "Tag",
-      desc: "Mark tag, or empty for all marks.",
+      desc: "The tag to count.",
       type: "string",
     },
   ],
